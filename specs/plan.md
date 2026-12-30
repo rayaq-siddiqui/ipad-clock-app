@@ -29,7 +29,18 @@ simple installation and little maintenance, not a public App Store product.
 10. Keep it insanely simple and very light (owner, 2026-12-30): choose digital or analog,
     pick photos, rotate them slowly, stay up all the time. Settings offer nothing else.
 
+11. Make it an actual iPad app, installed from the owner's Mac by cable, not the App Store
+    (owner, 2026-12-30). This replaces the web app as the goal; the web app stays live.
+
 ## Device and delivery decision
+
+**Native app (current goal).** Objective-C and UIKit with a 9.0 deployment target, built by
+Xcode 13, the last version that supports iOS 9. React Native was considered at the owner's
+request: versions that support iOS 9 are years out of date and run a JavaScript engine all
+day in 512 MB of memory. TestFlight does not support this iPad. Signing lasts 7 days with a
+free Apple ID and up to a year with a paid one. Still open: the Mac's macOS version, since
+Xcode 13 does not run on every newer one. The rest of this section describes the web app.
+
 
 The owner confirmed model **A1432**: the original Wi-Fi iPad mini, supporting up
 to **iOS 9.3.5**, with a 1024 × 768 display. The installed software version is
@@ -171,6 +182,10 @@ Night schedules, 24-hour time, photo framing, intervals, shuffle, and iPhone-spe
 - [ ] Confirm on the iPad: certificate accepted, "Saved on this iPad", reopens in Airplane Mode.
 - [x] Capture and inspect the reproducible README screenshots.
 
+- [x] Write the iPad app, its project, and an end-to-end test.
+- [ ] Build it with Xcode 13 and run the test in a simulator (needs the owner's Mac).
+- [ ] Install it on the iPad and check photos, rotation, screen staying on, and relaunch.
+
 ## Acceptance checks
 
 1. Every included clock face agrees with the iPad's local time and date, including
@@ -194,6 +209,11 @@ Night schedules, 24-hour time, photo framing, intervals, shuffle, and iPhone-spe
    infer energy efficiency from a modern desktop preview.
 
 ## Verification record
+
+The iPad app has not been compiled. Its sources passed a clang syntax and type check on
+Linux against hand-written stand-ins for Apple's headers, which does not prove the APIs or
+behavior. GitHub does not run jobs for this private repository at present: it reports a
+failed payment or spending limit. The results below are for the web app.
 
 Sixteen automated tests pass in Node and Chromium. Browser tests cover actual
 image resizing and storage, rotation without network requests, persistence,

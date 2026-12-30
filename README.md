@@ -16,7 +16,43 @@ and the default background before selecting photos. They are not iPad hardware
 screenshots. Regenerate with `npm run screenshots` and inspect all three views
 after visual changes.
 
-## Install on the iPad
+## Install the iPad app from a Mac
+
+`ios/` holds Still as a real iPad app: the same clock, with no website, no server, and no
+App Store. It keeps the screen on by itself and stores the chosen photos inside the app.
+**It has not been built or tried on an iPad yet.** The web version below stays available.
+
+You need the iPad, its cable, a Mac that can run **Xcode 13**, and an Apple ID. Newer
+versions of Xcode cannot build for iOS 9. Xcode 13.4.1 needs at least macOS 12 and may not
+open on much newer versions; check yours in Apple menu → About This Mac.
+
+1. Download **Xcode 13.4.1** from https://developer.apple.com/download/all/ and open it once.
+2. Get the project. On GitHub, choose the `claude/confident-allen-udrdom` branch, then
+   **Code → Download ZIP**, or run:
+
+   ```sh
+   git clone -b claude/confident-allen-udrdom https://github.com/rayaq-siddiqui/ipad-clock-app.git
+   ```
+
+   Open `ios/Still.xcodeproj` in that Xcode.
+3. In **Xcode → Preferences → Accounts**, add your Apple ID.
+4. Click the blue **Still** project, choose the **Still** target → **Signing & Capabilities**,
+   and pick your **Team**. If Xcode says the bundle identifier is taken, change
+   `ca.rayaq.still` to something else.
+5. Connect the iPad, unlock it, and tap **Trust**. Choose it at the top of the Xcode window.
+6. Press **Run** (▶). If the iPad refuses to open Still, go to **Settings → General → Device
+   Management** on the iPad, tap your Apple ID, and tap **Trust**. Run it again.
+7. Unplug the iPad from the Mac and open **Still**. Tap **Settings → Choose photos**, allow
+   access, tick your photos, and tap **Save**.
+
+Keep the iPad on its charger. Auto-Lock can stay as it is: Still holds the screen on while
+it is in front.
+
+**How long it lasts:** with a free Apple ID the app stops opening after 7 days, and with the
+paid Apple Developer Program after up to a year. Connect the iPad and press Run again to
+renew it. Photos and settings stay as long as the app is not deleted first.
+
+## Install the web version on the iPad
 
 Still installs from a web page, then is designed to run from the iPad's own copy. There
 is no App Store, computer, or account involved. Allow about ten minutes.
@@ -163,6 +199,11 @@ After changing anything in `public/`, run `npm run offline`. It rewrites
 To release, copy `public/` over `frontend/family-clock-app/` in `rayaq-website` and push
 its `main`. Keep the address the same: photos and settings belong to it. The page's
 security policy must allow `data:` and `blob:` images, which photo import uses.
+
+The iPad app is Objective-C with no dependencies, which keeps it small. After adding or
+removing a source file, run `ruby ios/generate_project.rb` (needs `gem install xcodeproj`).
+`StillUITests` uses the app end to end in an iPad simulator that has at least three photos;
+it has not been run yet.
 
 - [Implementation plan and verification checklist](specs/plan.md)
 - [Contributor guidance and jj workflow](AGENTS.md)

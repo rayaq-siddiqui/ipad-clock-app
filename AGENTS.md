@@ -33,8 +33,9 @@ choices. Do not add options, schedules, or modes without being asked.
 
 ## Architecture and scope
 
-The owner chose a static Home Screen web app: HTML, CSS, and ES5 JavaScript, with
-no runtime framework or build step. Confirmed scope is digital and analog clocks,
+The owner wants a real iPad app (`ios/`), installed from their Mac. The earlier static
+Home Screen web app (`public/`: HTML, CSS, and ES5 JavaScript, no framework or build step)
+stays live until the app is proven on the iPad. Confirmed scope is digital and analog clocks,
 fewer than 100 manually selected photos, and continuous display.
 
 ```text
@@ -45,6 +46,9 @@ public/js/image.js            Input limits, EXIF normalization, bounded resizing
 public/js/storage.js          Atomic IndexedDB metadata/image transactions and quotas
 public/js/photos.js           Sequential import, selection UI, slideshow, lifecycle
 public/js/app.js              Settings, focus handling, and application lifecycle
+ios/Still/                    The iPad app: Objective-C, iOS 9, no dependencies
+ios/StillUITests/             End-to-end simulator test; needs a Mac
+ios/generate_project.rb       Recreates Still.xcodeproj when files change
 tests/                       Node logic checks and real Chromium integration tests
 public/offline.appcache      Generated list of files the iPad keeps; `npm run offline`
 tools/offline.py             Rewrites that list; run after any change in public/
