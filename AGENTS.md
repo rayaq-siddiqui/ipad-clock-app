@@ -31,8 +31,32 @@ requested behavior, proposed defaults, implemented behavior, and verified result
 
 The owner chose a static Home Screen web app: HTML, CSS, and ES5 JavaScript, with
 no runtime framework or build step. Confirmed scope is digital and analog clocks,
-fewer than 100 manually selected photos, and continuous display. Document the
-actual source layout and development commands as they are created.
+fewer than 100 manually selected photos, and continuous display.
+
+```text
+public/index.html, style.css   Clock display and settings, old-Safari-compatible CSS
+public/js/core.js             Pure formatting, settings validation, and image sizing
+public/js/clock.js            Clock rendering and minute-boundary scheduling
+public/js/image.js            Input limits, EXIF normalization, bounded resizing
+public/js/storage.js          Atomic IndexedDB metadata/image transactions and quotas
+public/js/photos.js           Sequential import, selection UI, slideshow, lifecycle
+public/js/app.js              Settings, focus handling, and application lifecycle
+tests/                       Node logic checks and real Chromium integration tests
+tools/package.py             Static-only ZIP; output is ignored under artifacts/
+tools/screenshots.cjs         Reproducible Chromium renders for README screenshots
+docs/images/                 Committed digital, analog, and settings screenshots
+specs/plan.md                 Requirements, decisions, progress, verification record
+```
+
+Run `npm ci` then `npm test` (Node 22+). Browser tests use `CHROMIUM_PATH`, system
+Chromium at `/usr/bin/chromium`, or Playwright's installed Chromium. Install the
+latter with `npx playwright install chromium` when necessary. Run the app with
+`npm run serve`; no build step is required. Serve only `public/`.
+
+Keep runtime JavaScript ES5, use callbacks for older IndexedDB/FileReader, and
+avoid CSS variables, grid, backdrop filters, or modern-only layout assumptions.
+Test code can use current Node/Playwright APIs. Keep the total shipped static
+payload under 100 KiB, excluding user-selected photos (enforced by a test).
 
 Keep device-time logic, photo import/storage, slideshow scheduling, settings,
 and display lifecycle separate enough to verify independently. Prefer platform
@@ -69,6 +93,13 @@ clearly when these are unavailable; do not call a preview a native build or an
 energy measurement. Record commands, results, and pending device checks in
 `specs/plan.md`. Never fabricate build, installation, memory, or battery results.
 
+The owner explicitly requires visual rendering for completion and screenshots in
+the README. After a visual change, run `npm run screenshots`, inspect the resulting
+digital, analog, and settings images, fix clipping/readability issues, and commit
+updated images with the change. Also check portrait behavior through browser
+tests. Screenshots use a fixed demonstration time and no family photos; label them
+as browser renders, never as actual iPad captures.
+
 ## Version control
 
 Use **jj** for version control. This repository has a colocated Git backend for
@@ -79,11 +110,11 @@ At the start of work:
 ```sh
 jj status
 jj log -n 8
-jj git fetch
+jj git fetch --branch main
 ```
 
 Preserve existing work. Inspect history and remote bookmarks before selecting a
-base; the initial remote is empty, so do not assume `main@origin` exists. New files
+base; `main` now exists on origin. New files
 are tracked automatically. Review `jj diff` before committing. Keep changes
 focused, with a descriptive message such as:
 

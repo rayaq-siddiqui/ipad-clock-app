@@ -15,7 +15,7 @@ async function fixture(options = {}) {
     const url = new URL(route.request().url()); requests.push(url.href);
     if(url.hostname !== 'still.test') throw Error('Unexpected network request '+url.href);
     const pathname = url.pathname === '/' ? '/index.html' : url.pathname;
-    const mime = pathname.endsWith('.js') ? 'text/javascript' : pathname.endsWith('.css') ? 'text/css' : pathname.endsWith('.svg') ? 'image/svg+xml' : 'text/html';
+    const mime = pathname.endsWith('.js') ? 'text/javascript' : pathname.endsWith('.css') ? 'text/css' : pathname.endsWith('.svg') ? 'image/svg+xml' : pathname.endsWith('.png') ? 'image/png' : 'text/html';
     route.fulfill({contentType:mime,body:fs.readFileSync(path.join(publicDir,pathname))});
   });
   if(options.init) await page.addInitScript(options.init);

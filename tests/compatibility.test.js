@@ -11,8 +11,8 @@ test('all shipped JavaScript parses as ES5 and static payload stays small', () =
       const file = path.join(dir,entry.name);
       if(entry.isDirectory()) walk(file);
       else {
-        const content = fs.readFileSync(file,'utf8'); bytes += Buffer.byteLength(content);
-        if(file.endsWith('.js')) acorn.parse(content,{ecmaVersion:5});
+        const content = fs.readFileSync(file); bytes += content.length;
+        if(file.endsWith('.js')) acorn.parse(content.toString('utf8'),{ecmaVersion:5});
       }
     }
   }

@@ -20,6 +20,8 @@ simple installation and little maintenance, not a public App Store product.
 5. Prioritize power efficiency and an older device's limited resources.
 6. iPad first. iPhone support is not required for the first release.
 7. Use jj and maintain useful project guidance and this specification.
+8. Render and visually inspect the app before considering it complete; include
+   screenshots in the README and keep them current after visual changes.
 
 ## Device and delivery decision
 
@@ -57,6 +59,15 @@ Use static HTML, CSS, and ES5 JavaScript, without a framework, build step, exter
 fonts, analytics, or routine network requests. Safari's file input opens the
 system photo picker. The app can store resized copies of selected pictures, but
 cannot observe a Photos album or automatically import new photos.
+
+Implementation limits: up to 99 copies within a 32 MiB encoded-string budget;
+1024-pixel maximum output edge at JPEG quality 0.78. Accept JPEG/PNG inputs up to
+16 MB and 16 megapixels, rejecting larger dimensions before decode. Imports run
+sequentially. On this old browser, canvas resizing is a brief main-thread operation;
+there is no assumption of OffscreenCanvas or worker-based image decoding. The
+runtime plus icon totals 46,848 bytes uncompressed at this milestone (under the
+100 KiB automated budget). The static ZIP is about 22 KB; tests and documentation
+are excluded.
 
 SwiftUI is not suitable for this device. Paid development membership
 also does not make development/ad hoc signing permanent. TestFlight builds expire
@@ -137,11 +148,13 @@ Night schedules, shuffle, and iPhone-specific layouts can follow demonstrated ne
 - [x] Complete the owner's requested scope review (both faces, slideshow, <100,
   always on).
 - [ ] Confirm installed OS when the owner has access to the device.
-- [ ] Record the chosen architecture, supported OS, source layout, and build commands.
+- [x] Record the chosen architecture, supported OS, source layout, and build commands.
 - [x] Build the device-time clock and persistence for the agreed settings.
 - [x] Add photo selection, bounded local storage, and slideshow playback.
 - [x] Add lifecycle handling and instructions for the supported screen-awake setup.
-- [ ] Verify on the actual iPad and document family setup and recovery steps.
+- [ ] Verify on the actual iPad.
+- [x] Document family setup and recovery steps in README (hosting still pending).
+- [x] Capture and inspect the reproducible README screenshots.
 
 ## Acceptance checks
 
@@ -173,5 +186,7 @@ removal, failed imports, unavailable storage, DST, pause/resume, both iPad
 orientations, and keyboard focus. The hidden-page check advances a simulated
 clock two hours; this is not a two-hour physical-device test or an energy measure.
 All shipped JavaScript parses as ES5. Digital, analog, and settings screenshots
-were visually reviewed at 1024 × 768. Actual iOS 9 compatibility, Auto-Lock,
+were visually reviewed at 1024 × 768 and committed under `docs/images/`, linked
+from README. `npm run screenshots` reproduces all three views. The public-only
+ZIP passed an archive integrity check. Actual iOS 9 compatibility, Auto-Lock,
 Home Screen storage, and energy measurements remain unverified.
