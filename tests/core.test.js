@@ -11,6 +11,10 @@ test('midnight, noon, and analog angles follow the supplied local date', () => {
   assert.equal(noon.hourAngle, 15); assert.equal(noon.minuteAngle, 180);
   assert.equal(core.time(new Date(2026, 11, 30, 0, 5), true).digits, '00:05');
 });
+test('the date is spelled out from the local calendar', () => {
+  assert.equal(core.day(new Date(2026, 11, 30, 23, 59)), 'Wednesday, December 30');
+  assert.equal(core.day(new Date(2027, 0, 1)), 'Friday, January 1');
+});
 test('scheduling aligns to the next minute even after a delayed callback', () => {
   for (const n of [0, 59999, 876543210, Date.now()]) {
     const delay = core.minuteDelay(n);

@@ -15,7 +15,7 @@
     }
     function draw() {
       var s = getSettings(), now = new Date(), t = root.StillCore.time(now, s.hour24);
-      var label = t.digits + ' ' + t.period, date = now.toLocaleDateString();
+      var label = t.digits + ' ' + t.period, date = root.StillCore.day(now);
       digital.className = s.face === 'digital' ? '' : 'hidden';
       analog.setAttribute('class', s.face === 'analog' ? '' : 'hidden');
       if (s.face === 'digital') {

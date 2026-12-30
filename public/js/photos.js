@@ -65,7 +65,6 @@
           // The layer is already laid out at zero opacity; only the brief fade animates.
           layers[next].style.opacity = '1'; layers[previous].style.opacity = '0';
           visible = next; shown = entry.id;
-          el('photo-caption').textContent = 'A moment worth keeping.';
           loader.onload = null; loader.onerror = null; loader.src = ''; loader = null;
           if (animate) { fadeTimer = setTimeout(settleFade, 1300); } else { settleFade(); }
           schedule();
@@ -78,7 +77,6 @@
       stop(); shown = null;
       layers[0].style.backgroundImage = ''; layers[1].style.backgroundImage = '';
       layers[0].style.opacity = '0'; layers[1].style.opacity = '0';
-      el('photo-caption').textContent = 'Make yourself at home.';
     }
     function controls() {
       var buttons = list.getElementsByTagName('button'), i;
