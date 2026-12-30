@@ -5,19 +5,23 @@
     var input = el('photo-input'), message = el('photo-message'), list = el('photo-list');
     var layers = [el('photo-a'), el('photo-b')], visible = 0, shown = null, entries = [];
     var active = false, available = false, timer = null, fadeTimer = null, decodeTimer = null;
+    var urls = root.URL || root.webkitURL, layerUrls = ['', ''], loaderUrl = '';
     var token = 0, loader = null, job = null, cancelResize = null;
     var interval = el('photo-interval'), fit = el('photo-fit'), fade = el('photo-fade');
     interval.value = String(settings.interval); fit.value = settings.fit; fade.checked = settings.fade;
     function tell(text) { message.textContent = text; }
-    function settleFade() {
-      clearTimeout(fadeTimer); fadeTimer = null;
-      layers[1 - visible].style.backgroundImage = '';
-      layers[1 - visible].style.opacity = '0';
+    function clearLayer(index) {
+      layers[index].style.backgroundImage = ''; layers[index].style.opacity = '0';
+      if (layerUrls[index]) { urls.revokeObjectURL(layerUrls[index]); layerUrls[index] = ''; }
+    }
+    function settleFade() { clearTimeout(fadeTimer); fadeTimer = null; clearLayer(1 - visible); }
+    function dropLoader() {
+      if (loader) { loader.onload = null; loader.onerror = null; loader.src = ''; loader = null; }
+      if (loaderUrl) { urls.revokeObjectURL(loaderUrl); loaderUrl = ''; }
     }
     function stop() {
       clearTimeout(timer); timer = null; clearTimeout(decodeTimer); decodeTimer = null;
-      token += 1;
-      if (loader) { loader.onload = null; loader.onerror = null; loader.src = ''; loader = null; }
+      token += 1; dropLoader();
       settleFade();
     }
     function schedule() {
@@ -39,8 +43,7 @@
       if (entry.id === shown) { schedule(); return; }
       function failed() {
         if (requestToken !== token || !active) { return; }
-        clearTimeout(decodeTimer);
-        if (loader) { loader.onload = null; loader.onerror = null; loader.src = ''; loader = null; }
+        clearTimeout(decodeTimer); dropLoader();
         tell('A saved photo could not be opened. You can remove it and select it again.');
         if (attempts + 1 < entries.length) { show((index + 1) % entries.length, attempts + 1); }
         else { schedule(); }
@@ -60,23 +63,24 @@
           layers[next].style.transition = animate ? 'opacity 1.2s ease' : 'none';
           layers[previous].style.webkitTransition = animate ? 'opacity 1.2s ease' : 'none';
           layers[previous].style.transition = animate ? 'opacity 1.2s ease' : 'none';
-          layers[next].style.backgroundImage = 'url("' + data + '")';
+          layers[next].style.backgroundImage = 'url("' + loaderUrl + '")';
+          layerUrls[next] = loaderUrl; loaderUrl = '';
           layers[next].style.backgroundSize = settings.fit;
           // The layer is already laid out at zero opacity; only the brief fade animates.
           layers[next].style.opacity = '1'; layers[previous].style.opacity = '0';
           visible = next; shown = entry.id;
-          loader.onload = null; loader.onerror = null; loader.src = ''; loader = null;
+          dropLoader();
           if (animate) { fadeTimer = setTimeout(settleFade, 1300); } else { settleFade(); }
           schedule();
         };
         decodeTimer = setTimeout(failed, 10000);
-        loader.src = data;
+        loaderUrl = urls.createObjectURL(new Blob([data], {type: 'image/jpeg'}));
+        loader.src = loaderUrl;
       });
     }
     function empty() {
       stop(); shown = null;
-      layers[0].style.backgroundImage = ''; layers[1].style.backgroundImage = '';
-      layers[0].style.opacity = '0'; layers[1].style.opacity = '0';
+      clearLayer(0); clearLayer(1);
     }
     function controls() {
       var buttons = list.getElementsByTagName('button'), i;

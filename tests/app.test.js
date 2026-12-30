@@ -40,7 +40,7 @@ async function savedImages(page) {
     const req=indexedDB.open('still.photos',1);
     req.onsuccess=() => {
       const db=req.result, rows=[], tx=db.transaction('images'), cursor=tx.objectStore('images').openCursor();
-      cursor.onsuccess=() => { const row=cursor.result; if(row){rows.push(row.value);row.continue();} };
+      cursor.onsuccess=() => { const row=cursor.result; if(row){rows.push(Array.from(new Uint8Array(row.value)));row.continue();} };
       tx.oncomplete=() => {db.close();resolve(rows);}; tx.onabort=() => reject(tx.error);
     };
   }));
@@ -56,8 +56,9 @@ test('picker imports resized photos, rotates without network, persists, and remo
     await page.waitForFunction(() => document.getElementById('photo-a').style.backgroundImage || document.getElementById('photo-b').style.backgroundImage);
     const rows=await savedImages(page);
     assert.equal(rows.length,2);
-    const dimensions=await page.evaluate(data => new Promise(resolve => {
-      const img=new Image();img.onload=()=>resolve([img.naturalWidth,img.naturalHeight]);img.src=data;
+    const dimensions=await page.evaluate(bytes => new Promise(resolve => {
+      const img=new Image();img.onload=()=>resolve([img.naturalWidth,img.naturalHeight]);
+      img.src=URL.createObjectURL(new Blob([new Uint8Array(bytes)]));
     }),rows[0]);
     assert.deepEqual(dimensions,[1024,768]);
     await page.selectOption('#photo-interval','1');
@@ -82,6 +83,33 @@ test('picker imports resized photos, rotates without network, persists, and remo
     await page.getByRole('button',{name:'Remove all selected photos',exact:true}).click();
     await page.getByRole('button',{name:'Yes, remove copies'}).click(); await imported(page,0);
     assert.equal((await savedImages(page)).length,0);
+    assert.deepEqual(errors,[]);
+  } finally {await b.close();}
+});
+
+test('the slideshow frees each photo it is finished with',async()=>{
+  const {b,page,errors}=await fixture({init:()=>{
+    window.liveUrls=new Set(); const make=URL.createObjectURL, free=URL.revokeObjectURL;
+    URL.createObjectURL=blob=>{const url=make.call(URL,blob);window.liveUrls.add(url);return url;};
+    URL.revokeObjectURL=url=>{window.liveUrls.delete(url);free.call(URL,url);};
+  }});
+  try {
+    await openSettings(page); await imported(page,0);
+    await page.setInputFiles('#photo-input',[await photo(page,'#305050','one.png'),await photo(page,'#505030','two.png'),await photo(page,'#503050','three.png')]);
+    await imported(page,3); await page.selectOption('#photo-interval','1');
+    const shown=()=>page.locator('.photo').evaluateAll(nodes=>nodes.map(n=>n.style.backgroundImage).join(''));
+    await page.waitForFunction(()=>document.querySelectorAll('.photo[style*="blob:"]').length===1);
+    for(let i=0;i<7;i++) {
+      const before=await shown();
+      await page.clock.runFor(60100);
+      await page.waitForFunction(old=>Array.from(document.querySelectorAll('.photo')).map(n=>n.style.backgroundImage).join('')!==old,before);
+      await page.clock.runFor(1500);
+      assert.equal(await page.evaluate(()=>window.liveUrls.size),1);
+    }
+    await page.getByRole('button',{name:'Manage selected photos'}).click();
+    await page.getByRole('button',{name:'Remove all selected photos',exact:true}).click();
+    await page.getByRole('button',{name:'Yes, remove copies'}).click(); await imported(page,0);
+    assert.equal(await page.evaluate(()=>window.liveUrls.size),0);
     assert.deepEqual(errors,[]);
   } finally {await b.close();}
 });
