@@ -155,3 +155,26 @@ test('layouts fit both iPad orientations and settings contain keyboard focus',as
     assert.deepEqual(errors,[]);
   } finally {await b.close();}
 });
+
+test('settings say whether the app itself is saved for use without Wi-Fi',async()=>{
+  const plain=await fixture({init:()=>{Object.defineProperty(window,'applicationCache',{configurable:true,value:undefined});}});
+  try {assert.match(await plain.page.locator('#offline-status').textContent(),/cannot save Still/);}
+  finally {await plain.b.close();}
+  // Chromium has removed this API, so this checks the messages, not iOS 9's cache itself.
+  const old=await fixture({init:()=>{
+    const cache=new EventTarget(); cache.status=0;
+    Object.defineProperty(window,'applicationCache',{configurable:true,value:cache});
+  }});
+  try {
+    const say=(status,name)=>old.page.evaluate(([status,name])=>{
+      window.applicationCache.status=status; window.applicationCache.dispatchEvent(new Event(name));
+      return document.getElementById('offline-status').textContent;
+    },[status,name]);
+    assert.match(await old.page.locator('#offline-status').textContent(),/Not saved/);
+    assert.match(await say(3,'downloading'),/Saving/);
+    assert.match(await say(1,'cached'),/opens without Wi-Fi/);
+    assert.match(await say(1,'error'),/opens without Wi-Fi/);
+    assert.match(await say(0,'error'),/Not saved/);
+    assert.deepEqual(old.errors,[]);
+  } finally {await old.b.close();}
+});

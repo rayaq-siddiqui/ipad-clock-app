@@ -18,26 +18,44 @@ after visual changes.
 
 ## Use on the iPad
 
-The contents of `public/` need a stable web address before installation. This repo
-does not yet deploy a hosted app; pushing source does not create an install link.
+The install address is **https://rayaq.ca/family-clock-app/**. The page is a copy of
+`public/`, served by the `rayaq-website` repository. It is needed for installing and
+updating; Still is designed to run from the iPad's own copy after that.
 
-Once hosted:
-
-1. Open the app's address in Safari. Tap Share → **Add to Home Screen**.
-2. Open **Still from its Home Screen icon**, then tap **Settings → Add photos
-   from Photos**. Select JPEG or PNG images. Import into this installed view;
-   Safari and Home Screen storage may behave differently on older iOS.
-3. Choose Digital or Analog, 12/24-hour time, photo framing, and an interval.
+1. Open the address in the iPad's Safari. Tap Share → **Add to Home Screen**.
+   If Safari cannot verify the site, see [Certificate](#certificate) first.
+2. With Wi-Fi on, open **Still from its Home Screen icon**. Tap **Settings** and scroll
+   to **Settle in** until it says **Saved on this iPad**. Then turn on Airplane Mode,
+   close Still, and open it again to check that it starts without a network.
+3. Tap **Settings → Add photos from Photos**. Select JPEG or PNG images. Import into
+   this installed view; Safari and Home Screen storage may behave differently on older
+   iOS.
+4. Choose Digital or Analog, 12/24-hour time, photo framing, and an interval.
    Photos change every 15 minutes by default, with an optional brief fade.
-4. Set the iPad's **Settings → General → Auto-Lock → Never**. Use a low system
+5. Set the iPad's **Settings → General → Auto-Lock → Never**. Use a low system
    brightness appropriate for the room. This changes the iPad's overall auto-lock
    setting; restore it in Settings when the clock is no longer in use.
-5. Check **Settings → General → Date & Time** for the correct time and time zone.
+6. Check **Settings → General → Date & Time** for the correct time and time zone.
 
 The clock follows the iPad's time; there is no time service or separate time-zone
-setting. Wi-Fi is assumed available when opening the app. Once loaded, the clock
-and slideshow make no routine network requests. After restarting the iPad, open
-Still again. The app cannot override manual locking or wake a locked screen.
+setting. The clock and slideshow make no routine network requests. After
+restarting the iPad, open Still again. The app cannot override manual locking or wake a locked screen.
+
+### Updates and removal
+
+When Still opens with Wi-Fi on, it checks the address for a new version, downloads it
+in the background, and shows it the next time it opens. If the address starts answering
+"not found", iOS deletes the saved app, so keep the page online or keep the iPad's Wi-Fi
+off. A site that is merely unreachable does no harm.
+
+### Certificate
+
+iOS 9 predates the certificate authority many sites use now (Let's Encrypt's ISRG Root
+X1), so Safari may say it cannot verify rayaq.ca. Whether it does is not yet checked. If
+so, open `http://x1.i.lencr.org/` in the iPad's Safari and install the profile it offers.
+Before accepting, tap **More Details** and compare the SHA-256 fingerprint, if shown, with
+the one on Let's Encrypt's certificates page. This makes the iPad trust that authority
+for every site, as newer devices already do.
 
 ## Photos and storage
 
@@ -72,8 +90,9 @@ measured on the actual iPad; desktop tests cannot establish them.
 
 Old Safari is the intended target, not a verified result yet. ES5 parsing is checked
 automatically, but photo picking, IndexedDB durability, Home Screen mode, VoiceOver,
-and the hosting provider's TLS/certificate support require device checks. Offline
-reopening is not guaranteed.
+the site's certificate, and reopening offline require device checks. Offline reopening
+uses the old application cache, which current browsers have removed, so the tests can
+check its file list and the status messages but not the cache itself.
 
 ## Develop and verify
 
@@ -98,9 +117,12 @@ Set `CHROMIUM_PATH` to choose another Chromium executable. Development dependenc
 are never shipped to the iPad. Tests generate synthetic photos; no family images
 belong in this repository.
 
-Deploy the ZIP contents or `public/` to a static host at a stable URL. A normal
-static host needs no backend or Node runtime. Verify that URL directly on the
-iPad before importing many photos. Avoid caching HTML indefinitely during updates.
+After changing anything in `public/`, run `npm run offline`. It rewrites
+`offline.appcache`, the only file the iPad checks for updates; a test fails if it is stale.
+
+To release, copy `public/` over `frontend/family-clock-app/` in `rayaq-website` and push
+its `main`. Keep the address the same: photos and settings belong to it. The page's
+security policy must allow `data:` and `blob:` images, which photo import uses.
 
 - [Implementation plan and verification checklist](specs/plan.md)
 - [Contributor guidance and jj workflow](AGENTS.md)

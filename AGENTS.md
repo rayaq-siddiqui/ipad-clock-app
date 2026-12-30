@@ -42,6 +42,8 @@ public/js/storage.js          Atomic IndexedDB metadata/image transactions and q
 public/js/photos.js           Sequential import, selection UI, slideshow, lifecycle
 public/js/app.js              Settings, focus handling, and application lifecycle
 tests/                       Node logic checks and real Chromium integration tests
+public/offline.appcache      Generated list of files the iPad keeps; `npm run offline`
+tools/offline.py             Rewrites that list; run after any change in public/
 tools/package.py             Static-only ZIP; output is ignored under artifacts/
 tools/screenshots.cjs         Reproducible Chromium renders for README screenshots
 docs/images/                 Committed digital, analog, and settings screenshots
@@ -127,8 +129,9 @@ Record the target device constraints and acceptance checks.
 Use the owner's configured identity, not an invented identity. The owner explicitly
 requests small commits and frequent pushes. Push each coherent, checked milestone
 to `main` with jj; do not accumulate the whole implementation in one commit. This
-project has no automatic deployment workflow yet; a source push does not publish
-a hosted app. Include the actual contributing model in the commit trailer.
+project has no automatic deployment workflow; a source push does not publish the app.
+It is served at `rayaq.ca/family-clock-app/` from a copy of `public/` in the separate
+`rayaq-website` repository (`frontend/family-clock-app/`), whose `main` deploys on push. Include the actual contributing model in the commit trailer.
 Never rewrite published history or discard unrelated changes. Inspect `jj status`
 for conflicts after rebasing. A detached Git HEAD is normal with jj.
 

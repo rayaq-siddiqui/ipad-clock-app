@@ -45,5 +45,19 @@
   window.addEventListener('pageshow', function () { activity(!document.hidden); });
   window.addEventListener('focus', function () { if (!document.hidden) { activity(true); } });
   activity(pageActive);
+  function offlineStatus() {
+    var cache = window.applicationCache, text;
+    if (!cache) { text = 'This browser cannot save Still. Keep Wi-Fi available when reopening.'; }
+    else if (cache.status === 1 || cache.status === 4) { text = 'Saved on this iPad. Still opens without Wi-Fi.'; }
+    else if (cache.status === 2 || cache.status === 3) { text = 'Saving Still on this iPad… Keep Wi-Fi on.'; }
+    else { text = 'Not saved on this iPad yet. Reopen Still with Wi-Fi on.'; }
+    document.getElementById('offline-status').textContent = text;
+  }
+  if (window.applicationCache) {
+    ['checking', 'downloading', 'cached', 'noupdate', 'updateready', 'obsolete', 'error'].forEach(function (name) {
+      window.applicationCache.addEventListener(name, offlineStatus, false);
+    });
+  }
+  offlineStatus();
   if (window.StillPhotos) { photoApp = window.StillPhotos(settings, save); photoApp.setActive(pageActive); }
 }());

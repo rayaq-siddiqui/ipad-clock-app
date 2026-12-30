@@ -1,6 +1,7 @@
 # Family iPad Clock — implementation plan and specification
 
-Status: first implementation complete; browser checks passing, actual-device verification pending.
+Status: first implementation complete with offline support; browser checks passing, actual-device
+verification pending. Install address: `https://rayaq.ca/family-clock-app/`.
 
 ## Purpose
 
@@ -22,6 +23,8 @@ simple installation and little maintenance, not a public App Store product.
 7. Use jj and maintain useful project guidance and this specification.
 8. Render and visually inspect the app before considering it complete; include
    screenshots in the README and keep them current after visual changes.
+9. Run entirely from the iPad after installation, with no server to keep for it
+   (owner, 2026-12-30). Install from `rayaq.ca/family-clock-app`, the owner's own site.
 
 ## Device and delivery decision
 
@@ -46,14 +49,17 @@ Delivery alternatives considered:
 | Web app on iOS 9 | Can offer a basic hosted clock and photo input | No service workers; do not promise reliable offline relaunch or durable photo storage without device evidence |
 | Native UIKit app | Can control the idle timer while active; local photo storage | Requires a compatible Mac/toolchain and a sustainable signing/install path; a free personal signing profile typically expires after seven days |
 
-The chosen route is an iOS 9-compatible Home Screen web app. Plan for
-network access on launch rather than relying on the browser's HTTP cache. Once
-loaded, the clock and successfully imported photos should not need routine network
-requests. Do not promise offline relaunch or use obsolete application cache as an
-unverified workaround. Photo selection, persistence, hosting/TLS compatibility,
-all require actual iOS 9 checks. Use local JavaScript Date methods; no remote time
-API, bundled time-zone database, or Intl dependency is needed. Durable hosting
-is an unresolved delivery requirement.
+The chosen route is an iOS 9-compatible Home Screen web app. The owner later asked
+for it to run fully from the iPad, so `offline.appcache` uses the old application
+cache, the only offline mechanism Safari on iOS 9 has. It is obsolete in current
+browsers, but this device will never receive one. Settings report whether the copy
+is saved. Do not promise offline relaunch until it is checked on the device. Photo
+selection, persistence, and the site's certificate also require actual iOS 9 checks:
+Let's Encrypt's ISRG Root X1 is not trusted by iOS 9 unless installed by hand. The page must stay online: a "not found" answer for the manifest
+makes iOS delete the saved app.
+
+Use local JavaScript Date methods; no remote time API, bundled time-zone database,
+or Intl dependency is needed.
 
 Use static HTML, CSS, and ES5 JavaScript, without a framework, build step, external
 fonts, analytics, or routine network requests. Safari's file input opens the
@@ -65,7 +71,7 @@ Implementation limits: up to 99 copies within a 32 MiB encoded-string budget;
 16 MB and 16 megapixels, rejecting larger dimensions before decode. Imports run
 sequentially. On this old browser, canvas resizing is a brief main-thread operation;
 there is no assumption of OffscreenCanvas or worker-based image decoding. The
-runtime plus icon totals 46,848 bytes uncompressed at this milestone (under the
+runtime plus icon totals 47,900 bytes uncompressed at this milestone (under the
 100 KiB automated budget). The static ZIP is about 22 KB; tests and documentation
 are excluded.
 
@@ -143,7 +149,7 @@ Night schedules, shuffle, and iPhone-specific layouts can follow demonstrated ne
 - [x] Initialize jj alongside the existing Git checkout.
 - [x] Record requirements, likely legacy-device constraints, and project guidance.
 - [x] Confirm model: A1432, original Wi-Fi iPad mini (maximum iOS 9.3.5).
-- [x] Choose a Home Screen web app with Wi-Fi available when reopening.
+- [x] Choose a Home Screen web app (now with an offline copy; see requirement 9).
 - [x] Simplify timekeeping to the iPad's clock and time zone.
 - [x] Complete the owner's requested scope review (both faces, slideshow, <100,
   always on).
@@ -153,7 +159,9 @@ Night schedules, shuffle, and iPhone-specific layouts can follow demonstrated ne
 - [x] Add photo selection, bounded local storage, and slideshow playback.
 - [x] Add lifecycle handling and instructions for the supported screen-awake setup.
 - [ ] Verify on the actual iPad.
-- [x] Document family setup and recovery steps in README (hosting still pending).
+- [x] Document family setup and recovery steps in README.
+- [x] Add the offline manifest and a saved-on-this-iPad status in settings.
+- [ ] Confirm on the iPad: certificate accepted, "Saved on this iPad", reopens in Airplane Mode.
 - [x] Capture and inspect the reproducible README screenshots.
 
 ## Acceptance checks
@@ -180,7 +188,7 @@ Night schedules, shuffle, and iPhone-specific layouts can follow demonstrated ne
 
 ## Verification record
 
-Twelve automated tests pass in Node and Chromium. Browser tests cover actual
+Fourteen automated tests pass in Node and Chromium. Browser tests cover actual
 image resizing and storage, rotation without network requests, persistence,
 removal, failed imports, unavailable storage, DST, pause/resume, both iPad
 orientations, and keyboard focus. The hidden-page check advances a simulated
@@ -188,5 +196,6 @@ clock two hours; this is not a two-hour physical-device test or an energy measur
 All shipped JavaScript parses as ES5. Digital, analog, and settings screenshots
 were visually reviewed at 1024 × 768 and committed under `docs/images/`, linked
 from README. `npm run screenshots` reproduces all three views. The public-only
-ZIP passed an archive integrity check. Actual iOS 9 compatibility, Auto-Lock,
+ZIP passed an archive integrity check. Chromium has no application cache, so tests
+cover the manifest's file list and the status messages only. Actual iOS 9 compatibility, Auto-Lock,
 Home Screen storage, and energy measurements remain unverified.

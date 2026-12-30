@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" manifest="offline.appcache">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -74,7 +74,8 @@
       </fieldset>
       <aside class="setup"><h2>Settle in</h2><p>In Safari, tap Share → Add to Home Screen.</p>
         <p>For an always-on clock, set <strong>Settings → General → Auto-Lock → Never</strong> on this iPad. Choose a low screen brightness.</p>
-        <p>Keep Wi-Fi available when reopening. If the iPad restarts, open Still again.</p>
+        <p id="offline-status">Checking whether Still is saved on this iPad…</p>
+        <p>If the iPad restarts, open Still again.</p>
       </aside>
       <p id="settings-message" class="message" role="status"></p>
     </section>
