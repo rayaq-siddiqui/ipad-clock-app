@@ -1,6 +1,6 @@
 # Family iPad Clock — specification
 
-Status: requirements and compatibility planning; no app implementation yet.
+Status: clock implementation complete; photo support and device verification pending.
 
 ## Purpose
 
@@ -138,7 +138,7 @@ Night schedules, shuffle, and iPhone-specific layouts can follow demonstrated ne
   always on).
 - [ ] Confirm installed OS when the owner has access to the device.
 - [ ] Record the chosen architecture, supported OS, source layout, and build commands.
-- [ ] Build the device-time clock and persistence for the agreed settings.
+- [x] Build the device-time clock and persistence for the agreed settings.
 - [ ] Add photo selection, bounded local storage, and slideshow playback.
 - [ ] Add lifecycle handling and the supported screen-awake behavior.
 - [ ] Verify on the actual iPad and document family setup and recovery steps.
@@ -167,7 +167,7 @@ Night schedules, shuffle, and iPhone-specific layouts can follow demonstrated ne
 
 ## Verification record
 
-Planning only. No build, native installation, Safari compatibility, photo picker,
-offline persistence, or power measurements have been performed. The owner supplied
-the device model A1432 and accepted web delivery and device-local time. Installed
-OS and actual-device verification remain pending. Feature scope is confirmed.
+Clock milestone: four Node logic tests pass. A Chromium check verified switching
+faces and saved preferences after reload without JavaScript errors. Photos are
+the next milestone. These checks do not establish iOS 9 compatibility or energy
+use; actual-device validation and the installed OS remain pending.

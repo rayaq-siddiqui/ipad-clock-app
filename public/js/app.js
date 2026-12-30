@@ -1,0 +1,48 @@
+(function () {
+  'use strict';
+  var core = window.StillCore, saved = null, storeKey = 'still.settings.v1';
+  try { saved = JSON.parse(localStorage.getItem(storeKey)); } catch (ignore) { /* Private browsing can deny storage. */ }
+  var settings = core.settings(saved), wrap = document.getElementById('settings-wrap');
+  var panel = document.getElementById('settings'), opener = document.getElementById('open-settings');
+  var face = document.getElementById('clock-style'), format = document.getElementById('hour-format');
+  var clock = window.StillClock(function () { return settings; });
+  var photoApp = null, pageActive = !document.hidden;
+  face.value = settings.face; format.checked = settings.hour24;
+  function save() {
+    try { localStorage.setItem(storeKey, JSON.stringify(settings)); }
+    catch (error) { document.getElementById('settings-message').textContent = 'Settings cannot be saved here. They will reset when you reopen.'; }
+    clock.refresh();
+    if (photoApp) { photoApp.configure(); }
+  }
+  function close() {
+    wrap.className = 'hidden'; document.getElementById('display').removeAttribute('aria-hidden'); opener.focus();
+  }
+  opener.onclick = function () {
+    wrap.className = ''; document.getElementById('display').setAttribute('aria-hidden', 'true');
+    document.getElementById('close-settings').focus();
+  };
+  document.getElementById('close-settings').onclick = close;
+  document.getElementById('scrim').onclick = close;
+  panel.onkeydown = function (event) {
+    var nodes, first, last;
+    if (event.keyCode === 27) { close(); }
+    if (event.keyCode !== 9) { return; }
+    nodes = panel.querySelectorAll('button:not([disabled]), select:not([disabled]), input:not([disabled]), [tabindex="0"]');
+    first = nodes[0]; last = nodes[nodes.length - 1];
+    if (event.shiftKey && document.activeElement === first) { last.focus(); event.preventDefault(); }
+    else if (!event.shiftKey && document.activeElement === last) { first.focus(); event.preventDefault(); }
+  };
+  face.onchange = function () { settings.face = face.value; save(); };
+  format.onchange = function () { settings.hour24 = format.checked; save(); };
+  function activity(value) {
+    pageActive = value;
+    clock.setActive(value);
+    if (photoApp) { photoApp.setActive(value); }
+  }
+  document.addEventListener('visibilitychange', function () { activity(!document.hidden); });
+  window.addEventListener('pagehide', function () { activity(false); });
+  window.addEventListener('pageshow', function () { activity(!document.hidden); });
+  window.addEventListener('focus', function () { if (!document.hidden) { activity(true); } });
+  activity(pageActive);
+  if (window.StillPhotos) { photoApp = window.StillPhotos(settings, save); photoApp.setActive(pageActive); }
+}());
