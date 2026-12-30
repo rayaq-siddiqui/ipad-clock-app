@@ -39,7 +39,15 @@ Xcode 13, the last version that supports iOS 9. React Native was considered at t
 request: versions that support iOS 9 are years out of date and run a JavaScript engine all
 day in 512 MB of memory. TestFlight does not support this iPad. Signing lasts 7 days with a
 free Apple ID and up to a year with a paid one. Still open: the Mac's macOS version, since
-Xcode 13 does not run on every newer one. The rest of this section describes the web app.
+Xcode 13 does not run on every newer one.
+
+**Installing without a developer account (researched, not tried).** Today's tools do not
+reach iOS 9: SideStore is listed as iOS 15+, TrollStore as iOS 14.0 to 17.0. A free Apple ID
+through Sideloadly should work but needs renewing every 7 days. EverPwnage describes itself
+as an untethered jailbreak for iOS 7.0 to 9.3.6 and lists the iPad mini 1; with AppSync
+Unified, an app can be installed without that weekly signing. Jailbreaking is the owner's
+decision and has not been agreed.
+ The rest of this section describes the web app.
 
 
 The owner confirmed model **A1432**: the original Wi-Fi iPad mini, supporting up
@@ -210,9 +218,9 @@ Night schedules, 24-hour time, photo framing, intervals, shuffle, and iPhone-spe
 
 ## Verification record
 
-The iPad app has not been compiled. Its sources passed a clang syntax and type check on
-Linux against hand-written stand-ins for Apple's headers, which does not prove the APIs or
-behavior. GitHub does not run jobs for this private repository at present: it reports a
+2026-12-30: all seven iPad app sources compile for armv7 / iOS 9.0 with clang 18 on Linux
+against the iOS 9.3 SDK, with no warnings from the app's own code. The app has not been
+linked, packaged, installed, or run, and the end-to-end test has not been compiled. GitHub does not run jobs for this private repository at present: it reports a
 failed payment or spending limit. The results below are for the web app.
 
 Sixteen automated tests pass in Node and Chromium. Browser tests cover actual
