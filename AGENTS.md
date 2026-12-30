@@ -30,9 +30,9 @@ requested behavior, proposed defaults, implemented behavior, and verified result
 ## Architecture and scope
 
 The owner chose a static Home Screen web app: HTML, CSS, and ES5 JavaScript, with
-no runtime framework or build step. Implementation is pending a further requested
-scope review. Document the actual source layout and development commands once
-created. Do not build features that the scope review has not settled.
+no runtime framework or build step. Confirmed scope is digital and analog clocks,
+fewer than 100 manually selected photos, and continuous display. Document the
+actual source layout and development commands as they are created.
 
 Keep device-time logic, photo import/storage, slideshow scheduling, settings,
 and display lifecycle separate enough to verify independently. Prefer platform
@@ -93,9 +93,11 @@ docs: define the family clock requirements
 Record the target device constraints and acceptance checks.
 ```
 
-Use the owner's configured identity, not an invented identity. Keep commits local
-unless publication is requested. Do not copy the reference website's automatic
-deployment or direct-to-main policy: this project has no release workflow yet.
+Use the owner's configured identity, not an invented identity. The owner explicitly
+requests small commits and frequent pushes. Push each coherent, checked milestone
+to `main` with jj; do not accumulate the whole implementation in one commit. This
+project has no automatic deployment workflow yet; a source push does not publish
+a hosted app. Include the actual contributing model in the commit trailer.
 Never rewrite published history or discard unrelated changes. Inspect `jj status`
 for conflicts after rebasing. A detached Git HEAD is normal with jj.
 

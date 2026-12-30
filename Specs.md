@@ -31,15 +31,11 @@ The owner accepted a Home Screen web app with Wi-Fi available at home and asked
 to prioritize minimal resource use and device longevity. The installed software
 version remains unconfirmed; use iOS 9.3.5 as the provisional test target.
 
-The owner then requested another scope review before implementation. Pending:
-
-- Digital only, analog only, or both faces.
-- Rotating photos, one fixed background, or no photos.
-- Continuous display versus manual locking or a requirement for scheduled sleep.
-- A small selected photo set versus a large collection or automatic album updates.
-
-The remaining feature descriptions below are the original proposed scope until
-these answers arrive. Do not implement speculative alternatives in parallel.
+The scope review is complete: keep both digital and analog, select photos through
+the app's settings using the system picker, rotate fewer than 100 selected photos,
+and leave the screen on overnight. Use a maximum of 99 imported copies. The owner
+will supply the installed iOS version when available; this does not block building
+against the provisional target. Automatic album syncing is not required.
 
 Delivery alternatives considered:
 
@@ -60,8 +56,7 @@ is an unresolved delivery requirement.
 Use static HTML, CSS, and ES5 JavaScript, without a framework, build step, external
 fonts, analytics, or routine network requests. Safari's file input opens the
 system photo picker. The app can store resized copies of selected pictures, but
-cannot observe a Photos album or automatically import new photos. Confirm the
-scope review before building the photo storage and slideshow implementation.
+cannot observe a Photos album or automatically import new photos.
 
 SwiftUI is not suitable for this device. Paid development membership
 also does not make development/ad hoc signing permanent. TestFlight builds expire
@@ -96,7 +91,7 @@ These defaults may be adjusted after the compatibility decision.
 - Start with a neutral background when no photos are selected.
 - Import only images the person selects; do not request the entire library if a
   compatible selection-only picker is available. No uploads or analytics.
-- Rotate through the saved selection every five minutes by default. Offer a small
+- Rotate through the saved selection every fifteen minutes by default. Offer a small
   set of intervals (one, five, fifteen, and thirty minutes).
 - Use a brief crossfade, with no continuous zoom or pan. Respect Reduce Motion
   where supported. One photo is static; zero photos keeps the neutral background.
@@ -139,7 +134,9 @@ Night schedules, shuffle, and iPhone-specific layouts can follow demonstrated ne
 - [x] Confirm model: A1432, original Wi-Fi iPad mini (maximum iOS 9.3.5).
 - [x] Choose a Home Screen web app with Wi-Fi available when reopening.
 - [x] Simplify timekeeping to the iPad's clock and time zone.
-- [ ] Complete the owner's requested scope review and confirm installed OS.
+- [x] Complete the owner's requested scope review (both faces, slideshow, <100,
+  always on).
+- [ ] Confirm installed OS when the owner has access to the device.
 - [ ] Record the chosen architecture, supported OS, source layout, and build commands.
 - [ ] Build the device-time clock and persistence for the agreed settings.
 - [ ] Add photo selection, bounded local storage, and slideshow playback.
@@ -173,4 +170,4 @@ Night schedules, shuffle, and iPhone-specific layouts can follow demonstrated ne
 Planning only. No build, native installation, Safari compatibility, photo picker,
 offline persistence, or power measurements have been performed. The owner supplied
 the device model A1432 and accepted web delivery and device-local time. Installed
-OS, final scope, and actual-device verification remain pending.
+OS and actual-device verification remain pending. Feature scope is confirmed.
