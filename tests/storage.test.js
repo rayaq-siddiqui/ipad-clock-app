@@ -1,0 +1,35 @@
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const {browser} = require('./helpers.cjs');
+const fs = require('node:fs');
+const path = require('node:path');
+
+test('photo database preserves atomic writes, enforces caps, and removes copies', async () => {
+  const b = await browser();
+  try {
+    const p = await b.newPage();
+    await p.route('http://still.test/**', route => route.fulfill({contentType:'text/html',body:'<!doctype html><title>Storage test</title>'}));
+    await p.goto('http://still.test/');
+    await p.addScriptTag({content:fs.readFileSync(path.join(__dirname,'../public/js/storage.js'),'utf8')});
+    const result = await p.evaluate(async () => {
+      const db = await new Promise((resolve,reject) => {
+        const instance = StillStorage(error => error ? reject(error) : resolve(instance));
+      });
+      const call = (name,...args) => new Promise((resolve,reject) => db[name](...args,(error,value) => error ? reject(error) : resolve(value)));
+      const id = await call('add',{name:'first',data:'data:image/jpeg;base64,test'});
+      const saved = await call('get',id);
+      await call('remove',id);
+      const removed = await call('get',id);
+      for(let i=0;i<99;i++) await call('add',{name:'photo '+i,data:'test'});
+      let cap = false;
+      try { await call('add',{name:'overflow',data:'test'}); } catch(e) { cap = /99/.test(e.message); }
+      const count = (await call('list')).length;
+      await call('clear');
+      let budget = false;
+      try { await call('add',{name:'too big',data:'x'.repeat(17*1024*1024)}); } catch(e) { budget = /budget/.test(e.message); }
+      const empty = (await call('list')).length;
+      return {saved,removed,cap,count,budget,empty};
+    });
+    assert.deepEqual(result,{saved:'data:image/jpeg;base64,test',removed:null,cap:true,count:99,budget:true,empty:0});
+  } finally { await b.close(); }
+});
