@@ -16,7 +16,8 @@ requested behavior, proposed defaults, implemented behavior, and verified result
 
 The owner wants it insanely simple: a digital or analog clock over photos picked from the
 iPad that change slowly, light enough to stay up all the time. Settings hold only those
-choices. Do not add options, schedules, or modes without being asked.
+choices. The owner asked for one fixed behavior: black background from 9 PM to 7 AM, and
+shuffled photos every 10 minutes during the day. Do not add options, schedules, or modes without being asked.
 
 ## Compatibility comes first
 

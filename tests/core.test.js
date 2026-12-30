@@ -30,3 +30,15 @@ test('photo sizing bounds both orientations without upscaling', () => {
   assert.deepEqual(core.fittedSize(3000, 4000, 1024), {width: 768, height: 1024});
   assert.deepEqual(core.fittedSize(100, 200, 1024), {width: 100, height: 200});
 });
+test('night runs from 9 PM up to 7 AM', () => {
+  for (const [h, m, night] of [[20,59,false],[21,0,true],[23,59,true],[0,0,true],[6,59,true],[7,0,false]]) {
+    assert.equal(core.night(new Date(2026, 5, 15, h, m)), night, h + ':' + m);
+  }
+});
+test('a shuffle keeps every photo and never starts with the last one shown', () => {
+  for (let i = 0; i < 200; i++) {
+    const order = core.shuffle([1, 2, 3], 2, Math.random);
+    assert.deepEqual(order.slice().sort(), [1, 2, 3]); assert.notEqual(order[0], 2);
+  }
+  assert.deepEqual(core.shuffle([5], 5, Math.random), [5]);
+});

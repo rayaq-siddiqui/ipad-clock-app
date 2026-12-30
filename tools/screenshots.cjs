@@ -28,8 +28,9 @@ const server = http.createServer((req,res) => {
     fs.mkdirSync(output,{recursive:true});
     await page.screenshot({path:path.join(output,'digital.png')});
     await page.locator('#open-settings').click();
+    await page.locator('#settings').evaluate(node=>Promise.all(node.getAnimations().map(item=>item.finished)));
     await page.screenshot({path:path.join(output,'settings.png')});
-    await page.selectOption('#clock-style','analog');
+    await page.getByRole('radio',{name:'Analog'}).check();
     await page.locator('#close-settings').click();
     await page.screenshot({path:path.join(output,'analog.png')});
     if(errors.length) throw Error(errors.join('\n'));

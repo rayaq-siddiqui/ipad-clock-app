@@ -31,6 +31,10 @@ simple installation and little maintenance, not a public App Store product.
 
 11. Make it an actual iPad app, installed from the owner's Mac by cable, not the App Store
     (owner, 2026-12-30). This replaces the web app as the goal; the web app stays live.
+    The owner then chose to install the web app on the iPad first (2026-12-30).
+12. Modern redesign with a much larger time; shuffled photos every 10 minutes; black
+    background without photos from 9 PM to 7 AM (owner, 2026-12-30). Implemented in the web
+    app only; `ios/` still has the earlier design and 15-minute order.
 
 ## Device and delivery decision
 
@@ -131,7 +135,8 @@ These defaults may be adjusted after the compatibility decision.
 - Start with a neutral background when no photos are selected.
 - Import only images the person selects; do not request the entire library if a
   compatible selection-only picker is available. No uploads or analytics.
-- Rotate through the saved selection every fifteen minutes, with no interval setting.
+- During the day, show the saved photos in shuffled order, a new one every ten minutes,
+  with no interval setting. Each appears once before any repeats.
 - Use a brief crossfade, with no continuous zoom or pan. Respect Reduce Motion
   where supported. One photo is static; zero photos keeps the neutral background.
 - Fill the background, with a readable contrast layer behind the clock.
@@ -200,7 +205,7 @@ Night schedules, 24-hour time, photo framing, intervals, shuffle, and iPhone-spe
    after a device time-zone change and across daylight-saving transitions.
 2. Agreed display settings persist across relaunch. Returning after suspension or
    changing device time does not leave a drifting clock.
-3. Zero, one, and several selected photos behave correctly. Rotation is every 15
+3. Zero, one, and several selected photos behave correctly. Rotation is every 10
    minutes, and settings changes do not create duplicate timers.
 4. Import cancellation/failure preserves existing photos. Large photo sets do not
    make memory grow with every slideshow cycle. Clearing removes app copies only.
@@ -223,7 +228,8 @@ against the iOS 9.3 SDK, with no warnings from the app's own code. The app has n
 linked, packaged, installed, or run, and the end-to-end test has not been compiled. GitHub does not run jobs for this private repository at present: it reports a
 failed payment or spending limit. The results below are for the web app.
 
-Sixteen automated tests pass in Node and Chromium. Browser tests cover actual
+Twenty-two automated tests pass in Node and Chromium after the 2026-12-30 redesign.
+The redesign has not been tried on an iPad. Browser tests cover actual
 image resizing and storage, rotation without network requests, persistence,
 removal, failed imports, unavailable storage, DST, pause/resume, both iPad
 orientations, and keyboard focus. The hidden-page check advances a simulated

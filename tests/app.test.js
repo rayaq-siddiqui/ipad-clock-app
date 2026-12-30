@@ -19,7 +19,7 @@ async function fixture(options = {}) {
     route.fulfill({contentType:mime,body:fs.readFileSync(path.join(publicDir,pathname))});
   });
   if(options.init) await page.addInitScript(options.init);
-  await page.clock.install({time:new Date('2026-03-08T06:59:30Z')});
+  await page.clock.install({time:new Date(options.time || '2026-06-15T14:59:30Z')});
   await page.goto('http://still.test/');
   return {b,page,errors,requests};
 }
@@ -65,15 +65,15 @@ test('picker imports resized photos, rotates without network, persists, and remo
     await page.getByRole('button',{name:'Close settings'}).click();
     const before=await page.locator('.photo').evaluateAll(nodes=>nodes.map(n=>n.style.backgroundImage));
     const requestCount=requests.length;
-    await page.clock.runFor(15*60000+100);
+    await page.clock.runFor(10*60000+100);
     await page.waitForFunction(() => document.getElementById('photo-a').style.opacity === '1');
     const after=await page.locator('.photo').evaluateAll(nodes=>nodes.map(n=>n.style.backgroundImage));
     assert.notDeepEqual(before,after);
     assert.equal(requests.length,requestCount,'slideshow must not make network requests');
-    assert.equal(await page.locator('#digits').textContent(),'3:14','clock crosses DST using the device zone');
+    assert.equal(await page.locator('#digits').textContent(),'11:09');
     await page.clock.runFor(1500);
     assert.equal(await page.locator('.photo').evaluateAll(nodes=>nodes.filter(n=>n.style.backgroundImage).length),1,'old image released after fade');
-    await openSettings(page); await page.selectOption('#clock-style','analog');
+    await openSettings(page); await page.getByRole('radio',{name:'Analog'}).check();
     await page.reload(); await imported(page,2);
     assert.equal(await page.locator('#analog').isVisible(),true,'the chosen face is remembered');
     await openSettings(page);
@@ -100,7 +100,7 @@ test('the slideshow frees each photo it is finished with',async()=>{
     await page.waitForFunction(()=>document.querySelectorAll('.photo[style*="blob:"]').length===1);
     for(let i=0;i<7;i++) {
       const before=await shown();
-      await page.clock.runFor(15*60000+100);
+      await page.clock.runFor(10*60000+100);
       await page.waitForFunction(old=>Array.from(document.querySelectorAll('.photo')).map(n=>n.style.backgroundImage).join('')!==old,before);
       await page.clock.runFor(1500);
       assert.equal(await page.evaluate(()=>window.liveUrls.size),1);
@@ -129,7 +129,7 @@ test('hidden pages pause clock and slideshow; returning refreshes immediately',a
     assert.equal(await page.locator('#digits').textContent(),old);
     assert.deepEqual(await page.locator('.photo').evaluateAll(nodes=>nodes.map(n=>n.style.backgroundImage)),images);
     await page.evaluate(()=>{window.testHidden=false;document.dispatchEvent(new Event('visibilitychange'));});
-    assert.equal(await page.locator('#digits').textContent(),'4:59');
+    assert.equal(await page.locator('#digits').textContent(),'12:59');
     assert.deepEqual(errors,[]);
   } finally {await b.close();}
 });
@@ -145,7 +145,8 @@ test('failed imports preserve photos and storage failure leaves a working clock'
     await page.setInputFiles('#photo-input',[]); await imported(page,1);
     assert.deepEqual(first.errors,[]);
   } finally {await first.b.close();}
-  const second=await fixture({init:()=>{
+  // Also crosses the spring clock change, at night.
+  const second=await fixture({time:'2026-03-08T06:59:30Z',init:()=>{
     Object.defineProperty(window,'indexedDB',{get(){throw new Error('Storage blocked');}});
     Object.defineProperty(window,'localStorage',{get(){throw new Error('Storage blocked');}});
   }});
@@ -153,7 +154,7 @@ test('failed imports preserve photos and storage failure leaves a working clock'
     const {page}=second; await openSettings(page);
     await page.waitForFunction(()=>document.getElementById('photo-message').textContent.indexOf('clock still works')>=0);
     assert.equal(await page.locator('#photo-input').isDisabled(),true);
-    await page.selectOption('#clock-style','analog');
+    await page.getByRole('radio',{name:'Analog'}).check();
     await page.getByRole('button',{name:'Close settings'}).click();
     assert.equal(await page.locator('#analog').isVisible(),true);
     await page.clock.runFor(60000);
@@ -168,13 +169,13 @@ test('layouts fit both iPad orientations and settings contain keyboard focus',as
     for(const size of [{width:1024,height:768},{width:768,height:1024},{width:375,height:667}]) {
       await page.setViewportSize(size);
       for(const face of ['digital','analog']) {
-        await openSettings(page); await page.selectOption('#clock-style',face);
+        await openSettings(page); await page.getByRole('radio',{name:face==='digital'?'Digital':'Analog'}).check();
         await page.getByRole('button',{name:'Close settings'}).click();
         const box=await page.locator(face==='digital'?'#digits':'#analog').boundingBox();
         assert.ok(box.x>=0&&box.y>=0&&box.x+box.width<=size.width&&box.y+box.height<=size.height);
       }
     }
-    await openSettings(page); await page.locator('#clock-style').focus(); await page.keyboard.press('Tab');
+    await openSettings(page); await page.locator('#clock-analog').focus(); await page.keyboard.press('Tab');
     assert.equal(await page.evaluate(()=>document.activeElement.id),'photo-input');
     await page.keyboard.press('Tab'); assert.equal(await page.evaluate(()=>document.activeElement.id),'close-settings');
     await page.keyboard.press('Shift+Tab'); assert.equal(await page.evaluate(()=>document.activeElement.id),'photo-input');
@@ -208,4 +209,88 @@ test('settings say whether the app itself is saved for use without Wi-Fi',async(
     assert.match(await say(0,'error'),/Not saved/);
     assert.deepEqual(old.errors,[]);
   } finally {await old.b.close();}
+});
+
+test('the clock style can be chosen by touch and by keyboard and is remembered',async()=>{
+  const {b,page,errors}=await fixture();
+  try {
+    await openSettings(page); await page.locator('.tile').nth(1).click({force:true});
+    assert.equal(await page.locator('#analog').isVisible(),true);
+    await page.locator('#clock-analog').focus(); await page.keyboard.press('ArrowLeft');
+    assert.equal(await page.locator('#digital').isVisible(),true);
+    await page.keyboard.press('ArrowRight'); await page.reload();
+    assert.equal(await page.locator('#analog').isVisible(),true);
+    assert.equal(await page.locator('#clock-analog').isChecked(),true);
+    assert.deepEqual(errors,[]);
+  } finally {await b.close();}
+});
+
+test('nights are black without photos, and photos return at seven',async()=>{
+  const {b,page,errors}=await fixture({time:'2026-06-16T00:58:30Z'}); // 8:58 PM
+  try {
+    const loaded=()=>page.locator('.photo').evaluateAll(nodes=>nodes.filter(n=>n.style.backgroundImage).length);
+    const colour=()=>page.locator('#background').evaluate(n=>getComputedStyle(n).backgroundColor+getComputedStyle(n).backgroundImage);
+    await openSettings(page); await imported(page,0);
+    await page.setInputFiles('#photo-input',[await photo(page,'#305050','one.png'),await photo(page,'#505030','two.png')]);
+    await imported(page,2); await page.waitForFunction(()=>document.querySelector('.photo[style*="blob:"]'));
+    await page.clock.runFor(60000); assert.equal(await loaded(),1,'8:59 PM');
+    await page.clock.runFor(31000);
+    assert.equal(await loaded(),0,'9 PM'); assert.equal(await colour(),'rgb(0, 0, 0)none');
+    assert.equal(await page.locator('.sea').isVisible(),false); assert.equal(await page.locator('#digits').isVisible(),true);
+    await page.setInputFiles('#photo-input',[await photo(page,'#503050','three.png')]); await imported(page,3);
+    assert.match(await page.locator('#photo-message').textContent(),/7 AM to 9 PM/);
+    await page.reload(); await imported(page,3);
+    await page.clock.runFor(30*60000); assert.equal(await loaded(),0,'opened during the night');
+    await page.clock.runFor(9.5*60*60000);
+    await page.waitForFunction(()=>document.querySelector('.photo[style*="blob:"]'));
+    assert.equal(await page.locator('#display').getAttribute('class'),'digital');
+    assert.deepEqual(errors,[]);
+  } finally {await b.close();}
+});
+
+test('photos change every ten minutes and each appears once per round',async()=>{
+  const {b,page,errors}=await fixture({init:()=>{
+    window.seen=[]; const get=IDBObjectStore.prototype.get;
+    IDBObjectStore.prototype.get=function(key){if(this.name==='images')window.seen.push(key);return get.call(this,key);};
+  }});
+  try {
+    await openSettings(page); await imported(page,0);
+    const files=[]; for(const c of ['#305050','#505030','#503050','#203040']) files.push(await photo(page,c,c+'.png'));
+    await page.setInputFiles('#photo-input',files); await imported(page,4);
+    const count=n=>page.waitForFunction(n=>window.seen.length===n&&document.querySelectorAll('.photo[style*="blob:"]').length===1,n);
+    await count(1);
+    for(let i=2;i<=12;i++) {
+      await page.clock.runFor(9*60000); assert.equal(await page.evaluate(()=>window.seen.length),i-1);
+      await page.clock.runFor(60100);
+      await page.waitForFunction(n=>window.seen.length===n&&document.querySelector('.photo[style*="blob:"][style*="opacity: 1"]'),i);
+      await page.waitForFunction(()=>document.querySelectorAll('.photo[style*="blob:"]').length===2);
+      await page.clock.runFor(1500); await count(i);
+    }
+    const seen=await page.evaluate(()=>window.seen);
+    for(let i=0;i<12;i+=4) assert.equal(new Set(seen.slice(i,i+4)).size,4);
+    for(let i=1;i<12;i++) assert.notEqual(seen[i],seen[i-1]);
+    assert.deepEqual(errors,[]);
+  } finally {await b.close();}
+});
+
+test('the time fills the width without clipping, even with wide digits',async()=>{
+  for(const time of ['2026-06-15T14:08:00Z','2026-06-15T13:08:00Z']) {
+    const {b,page}=await fixture({time});
+    try {
+      for(const size of [{width:1024,height:768},{width:768,height:1024}]) {
+        await page.setViewportSize(size);
+        // The refit follows the resize event; this times out if it never happens.
+        await page.waitForFunction(()=>{const w=document.getElementById('digits').getBoundingClientRect().width;return w>innerWidth*.7&&w<innerWidth;});
+        const long=time.includes('T14');
+        for(const text of long?['12:00','10:08','20:08','00:00']:['9:08','8:00']) {
+          const box=await page.evaluate(text=>{
+            const [h,m]=text.split(':'); document.getElementById('hours').textContent=h; document.getElementById('minutes').textContent=m;
+            const r=document.getElementById('digits').getBoundingClientRect(), l=document.getElementById('line').getBoundingClientRect();
+            return {left:r.left,right:r.right,top:r.top,bottom:l.bottom};
+          },text);
+          assert.ok(box.left>=16&&box.right<=size.width-16&&box.top>=0&&box.bottom<=size.height,text+JSON.stringify(box));
+        }
+      }
+    } finally {await b.close();}
+  }
 });

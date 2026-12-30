@@ -88,7 +88,8 @@ is no App Store, computer, or account involved. Allow about ten minutes.
 1. In **Settings**, choose **Digital** or **Analog**.
 2. Tap **Add photos** and select up to 99 pictures from Photos. Keep Still open until it
    says how many were added.
-3. Tap **Done**. A new photo fades in every 15 minutes.
+3. Tap **Done**. During the day a new photo fades in every 10 minutes,
+   in random order. From 9 PM to 7 AM the background is black, with no photos.
 
 ### 4. Leave it on
 
