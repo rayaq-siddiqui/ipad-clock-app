@@ -24,7 +24,7 @@ const server = http.createServer((req,res) => {
     const errors=[]; page.on('pageerror',error=>errors.push(error.message));
     await page.clock.install({time:new Date('2026-12-30T15:08:00Z')});
     await page.goto('http://127.0.0.1:'+server.address().port);
-    await page.waitForFunction(()=>document.getElementById('photo-count').textContent==='0 of 99 photos selected');
+    await page.waitForFunction(()=>document.getElementById('photo-count').textContent==='0 of 99 photos');
     fs.mkdirSync(output,{recursive:true});
     await page.screenshot({path:path.join(output,'digital.png')});
     await page.locator('#open-settings').click();

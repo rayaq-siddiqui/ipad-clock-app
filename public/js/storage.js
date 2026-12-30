@@ -83,11 +83,6 @@
           };
         }, callback);
       },
-      remove: function (id, callback) {
-        transaction(['metadata', 'images'], 'readwrite', function (tx) {
-          tx.objectStore('metadata').delete(id); tx.objectStore('images').delete(id);
-        }, callback);
-      },
       clear: function (callback) {
         transaction(['metadata', 'images'], 'readwrite', function (tx) {
           tx.objectStore('metadata').clear(); tx.objectStore('images').clear();

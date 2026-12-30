@@ -19,7 +19,7 @@ test('photo database preserves atomic writes, enforces caps, and removes copies'
       const id = await call('add',{name:'first',data:new Uint8Array([255,216,7]).buffer});
       const saved = Array.from(new Uint8Array(await call('get',id)));
       const counted = (await call('list'))[0].bytes;
-      await call('remove',id);
+      await call('clear');
       const removed = await call('get',id);
       for(let i=0;i<99;i++) await call('add',{name:'photo '+i,data:new ArrayBuffer(4)});
       let cap = false;

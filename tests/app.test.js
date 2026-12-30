@@ -33,7 +33,7 @@ async function photo(page, color, name) {
 }
 async function openSettings(page) { await page.getByRole('button',{name:'Settings',exact:false}).click(); }
 async function imported(page, count) {
-  await page.waitForFunction(count => document.getElementById('photo-count').textContent === count+' of 99 photos selected',count);
+  await page.waitForFunction(count => document.getElementById('photo-count').textContent === count+' of 99 photos',count);
 }
 async function savedImages(page) {
   return page.evaluate(() => new Promise((resolve,reject) => {
@@ -61,27 +61,26 @@ test('picker imports resized photos, rotates without network, persists, and remo
       img.src=URL.createObjectURL(new Blob([new Uint8Array(bytes)]));
     }),rows[0]);
     assert.deepEqual(dimensions,[1024,768]);
-    await page.selectOption('#photo-interval','1');
+   
     await page.getByRole('button',{name:'Close settings'}).click();
     const before=await page.locator('.photo').evaluateAll(nodes=>nodes.map(n=>n.style.backgroundImage));
     const requestCount=requests.length;
-    await page.clock.runFor(62000);
+    await page.clock.runFor(15*60000+100);
     await page.waitForFunction(() => document.getElementById('photo-a').style.opacity === '1');
     const after=await page.locator('.photo').evaluateAll(nodes=>nodes.map(n=>n.style.backgroundImage));
     assert.notDeepEqual(before,after);
     assert.equal(requests.length,requestCount,'slideshow must not make network requests');
-    assert.equal(await page.locator('#digits').textContent(),'3:00','clock crosses DST using the device zone');
+    assert.equal(await page.locator('#digits').textContent(),'3:14','clock crosses DST using the device zone');
     await page.clock.runFor(1500);
     assert.equal(await page.locator('.photo').evaluateAll(nodes=>nodes.filter(n=>n.style.backgroundImage).length),1,'old image released after fade');
+    await openSettings(page); await page.selectOption('#clock-style','analog');
     await page.reload(); await imported(page,2);
+    assert.equal(await page.locator('#analog').isVisible(),true,'the chosen face is remembered');
     await openSettings(page);
-    assert.equal(await page.locator('#photo-interval').inputValue(),'1');
-    await page.getByRole('button',{name:'Manage selected photos'}).click();
-    await page.getByRole('button',{name:'Remove red.png',exact:true}).click(); await imported(page,1);
-    await page.getByRole('button',{name:'Remove all selected photos',exact:true}).click();
-    await page.getByRole('button',{name:'Keep photos'}).click(); await imported(page,1);
-    await page.getByRole('button',{name:'Remove all selected photos',exact:true}).click();
-    await page.getByRole('button',{name:'Yes, remove copies'}).click(); await imported(page,0);
+    page.once('dialog',dialog=>dialog.dismiss());
+    await page.getByRole('button',{name:'Remove all photos'}).click(); await imported(page,2);
+    page.once('dialog',dialog=>dialog.accept());
+    await page.getByRole('button',{name:'Remove all photos'}).click(); await imported(page,0);
     assert.equal((await savedImages(page)).length,0);
     assert.deepEqual(errors,[]);
   } finally {await b.close();}
@@ -96,19 +95,18 @@ test('the slideshow frees each photo it is finished with',async()=>{
   try {
     await openSettings(page); await imported(page,0);
     await page.setInputFiles('#photo-input',[await photo(page,'#305050','one.png'),await photo(page,'#505030','two.png'),await photo(page,'#503050','three.png')]);
-    await imported(page,3); await page.selectOption('#photo-interval','1');
+    await imported(page,3);
     const shown=()=>page.locator('.photo').evaluateAll(nodes=>nodes.map(n=>n.style.backgroundImage).join(''));
     await page.waitForFunction(()=>document.querySelectorAll('.photo[style*="blob:"]').length===1);
     for(let i=0;i<7;i++) {
       const before=await shown();
-      await page.clock.runFor(60100);
+      await page.clock.runFor(15*60000+100);
       await page.waitForFunction(old=>Array.from(document.querySelectorAll('.photo')).map(n=>n.style.backgroundImage).join('')!==old,before);
       await page.clock.runFor(1500);
       assert.equal(await page.evaluate(()=>window.liveUrls.size),1);
     }
-    await page.getByRole('button',{name:'Manage selected photos'}).click();
-    await page.getByRole('button',{name:'Remove all selected photos',exact:true}).click();
-    await page.getByRole('button',{name:'Yes, remove copies'}).click(); await imported(page,0);
+    page.once('dialog',dialog=>dialog.accept());
+    await page.getByRole('button',{name:'Remove all photos'}).click(); await imported(page,0);
     assert.equal(await page.evaluate(()=>window.liveUrls.size),0);
     assert.deepEqual(errors,[]);
   } finally {await b.close();}
@@ -119,7 +117,7 @@ test('hidden pages pause clock and slideshow; returning refreshes immediately',a
   try {
     await openSettings(page); await imported(page,0);
     await page.setInputFiles('#photo-input',[await photo(page,'#305050','one.png'),await photo(page,'#505030','two.png')]);
-    await imported(page,2); await page.selectOption('#photo-interval','1');
+    await imported(page,2);
     await page.getByRole('button',{name:'Close settings'}).click();
     await page.evaluate(()=>{
       window.testHidden=true; Object.defineProperty(document,'hidden',{configurable:true,get:()=>window.testHidden});
@@ -176,10 +174,15 @@ test('layouts fit both iPad orientations and settings contain keyboard focus',as
         assert.ok(box.x>=0&&box.y>=0&&box.x+box.width<=size.width&&box.y+box.height<=size.height);
       }
     }
-    await openSettings(page); await page.locator('#manage-photos').focus(); await page.keyboard.press('Tab');
-    assert.equal(await page.evaluate(()=>document.activeElement.id),'close-settings');
-    await page.keyboard.press('Shift+Tab'); assert.equal(await page.evaluate(()=>document.activeElement.id),'manage-photos');
+    await openSettings(page); await page.locator('#clock-style').focus(); await page.keyboard.press('Tab');
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'photo-input');
+    await page.keyboard.press('Tab'); assert.equal(await page.evaluate(()=>document.activeElement.id),'close-settings');
+    await page.keyboard.press('Shift+Tab'); assert.equal(await page.evaluate(()=>document.activeElement.id),'photo-input');
     await page.keyboard.press('Escape'); assert.equal(await page.evaluate(()=>document.activeElement.id),'open-settings');
+    const outline=()=>page.locator('#open-settings').evaluate(node=>getComputedStyle(node).outlineStyle);
+    assert.equal(await outline(),'solid','keyboard users still see where they are');
+    await openSettings(page); await page.getByRole('button',{name:'Close settings'}).click();
+    assert.equal(await outline(),'none','no box is left on the clock after a tap');
     assert.deepEqual(errors,[]);
   } finally {await b.close();}
 });
