@@ -9,7 +9,7 @@ to give an unused older iPad mini a useful permanent home. This is a personal
 utility, not a public product. Simple installation and little ongoing maintenance
 matter more than adding features.
 
-Read `Specs.md` before changing the implementation. It records requirements,
+Read `specs/plan.md` before changing the implementation. It records requirements,
 open decisions, acceptance checks, and progress. Keep it current and distinguish
 requested behavior, proposed defaults, implemented behavior, and verified results.
 `README.md` is the family-facing setup guide once an installation path is chosen.
@@ -22,7 +22,7 @@ requested behavior, proposed defaults, implemented behavior, and verified result
 - Use iOS 9.3.5 as the provisional compatibility target; confirm the installed OS
   before claiming support on the owner's actual device.
 - A browser preview on a modern computer does not prove old Safari compatibility.
-- Keep the target device's capabilities explicit in `Specs.md`. Verify every
+- Keep the target device's capabilities explicit in `specs/plan.md`. Verify every
   framework/API and web syntax choice against that target.
 - SwiftUI and service workers are unavailable on this device. A web implementation
   must support old Safari and cannot assume modern Intl/time-zone formatting APIs.
@@ -67,7 +67,7 @@ Native builds require a supported Mac/Xcode toolchain. Web checks must include
 the chosen old Safari feature/syntax baseline and actual-device testing. State
 clearly when these are unavailable; do not call a preview a native build or an
 energy measurement. Record commands, results, and pending device checks in
-`Specs.md`. Never fabricate build, installation, memory, or battery results.
+`specs/plan.md`. Never fabricate build, installation, memory, or battery results.
 
 ## Version control
 

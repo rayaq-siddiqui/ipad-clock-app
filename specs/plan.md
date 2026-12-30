@@ -1,4 +1,4 @@
-# Family iPad Clock — specification
+# Family iPad Clock — implementation plan and specification
 
 Status: first implementation complete; browser checks passing, actual-device verification pending.
 
