@@ -167,7 +167,7 @@ Night schedules, 24-hour time, photo framing, intervals, shuffle, and iPhone-spe
 - [x] Reduce settings to clock face and photos; spell out the date, store photos as bytes,
   and remove branding from the screen.
 - [x] Outline installation and troubleshooting in README.
-- [ ] Copy the current `public/` to `rayaq-website` (it holds the first offline version).
+- [x] Copy the current `public/` to `rayaq-website` (deploy pending).
 - [ ] Confirm on the iPad: certificate accepted, "Saved on this iPad", reopens in Airplane Mode.
 - [x] Capture and inspect the reproducible README screenshots.
 
