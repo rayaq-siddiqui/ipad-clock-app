@@ -7,7 +7,7 @@ version and actual-device compatibility still need verification.
 
 ![Digital clock rendered at the iPad's 1024 by 768 resolution](docs/images/digital.png)
 
-| Analog clock | Settings and photo selection |
+| Analog clock | Settings |
 | --- | --- |
 | ![Analog clock](docs/images/analog.png) | ![Settings](docs/images/settings.png) |
 
@@ -16,59 +16,99 @@ and the default background before selecting photos. They are not iPad hardware
 screenshots. Regenerate with `npm run screenshots` and inspect all three views
 after visual changes.
 
-## Use on the iPad
+## Install on the iPad
 
-The install address is **https://rayaq.ca/family-clock-app/**. The page is a copy of
-`public/`, served by the `rayaq-website` repository. It is needed for installing and
-updating; Still is designed to run from the iPad's own copy after that.
+Still installs from a web page, then is designed to run from the iPad's own copy. There
+is no App Store, computer, or account involved. Allow about ten minutes.
 
-1. Open the address in the iPad's Safari. Tap Share → **Add to Home Screen**.
-   If Safari cannot verify the site, see [Certificate](#certificate) first.
-2. With Wi-Fi on, open **Still from its Home Screen icon**. Tap **Settings** and scroll
-   to **Settle in** until it says **Saved on this iPad**. Then turn on Airplane Mode,
-   close Still, and open it again to check that it starts without a network.
-3. Tap **Settings → Add photos from Photos**. Select JPEG or PNG images. Import into
-   this installed view; Safari and Home Screen storage may behave differently on older
-   iOS.
-4. Choose Digital or Analog, 12/24-hour time, photo framing, and an interval.
-   Photos change every 15 minutes by default, with an optional brief fade.
-5. Set the iPad's **Settings → General → Auto-Lock → Never**. Use a low system
-   brightness appropriate for the room. This changes the iPad's overall auto-lock
-   setting; restore it in Settings when the clock is no longer in use.
-6. Check **Settings → General → Date & Time** for the correct time and time zone.
+**Address: https://rayaq.ca/family-clock-app/**
 
-The clock follows the iPad's time; there is no time service or separate time-zone
-setting. The clock and slideshow make no routine network requests. After
-restarting the iPad, open Still again. The app cannot override manual locking or wake a locked screen.
+### Before you start
 
-### Updates and removal
+- Charge the iPad and connect it to Wi-Fi.
+- In **Settings → General → Date & Time**, check the time and time zone. A wrong date
+  also stops secure web pages from opening.
+- In **Settings → General → About**, note the **Version**. Still is built for iOS 9.3.5.
+- In Safari, leave Private Browsing. It blocks saved photos and settings.
 
-When Still opens with Wi-Fi on, it checks the address for a new version, downloads it
-in the background, and shows it the next time it opens. If the address starts answering
-"not found", iOS deletes the saved app, so keep the page online or keep the iPad's Wi-Fi
-off. A site that is merely unreachable does no harm.
+### 1. Add it to the Home Screen
 
-### Certificate
+1. Open **Safari** and go to the address above. The clock should appear.
+   If Safari says it cannot verify the site, do [this step](#safari-cannot-verify-the-site) first.
+2. Tap **Share** (the square with an arrow) → **Add to Home Screen** → **Add**.
+3. Leave Safari and open **Still** from its new icon. Use the icon from now on: photos
+   added in Safari may not appear there.
 
-iOS 9 predates the certificate authority many sites use now (Let's Encrypt's ISRG Root
-X1), so Safari may say it cannot verify rayaq.ca. Whether it does is not yet checked. If
-so, open `http://x1.i.lencr.org/` in the iPad's Safari and install the profile it offers.
-Before accepting, tap **More Details** and compare the SHA-256 fingerprint, if shown, with
-the one on Let's Encrypt's certificates page. This makes the iPad trust that authority
-for every site, as newer devices already do.
+### 2. Save it on the iPad
+
+1. With Wi-Fi on, tap **Settings** in the bottom corner and look under **Keep it on**.
+2. Wait for **Saved on this iPad. Still opens without Wi-Fi.**
+3. Test it: turn on **Airplane Mode**, press Home twice, swipe Still away, and open it
+   again. If the clock appears, it no longer needs the web page to run.
+4. Turn Airplane Mode off.
+
+### 3. Choose the clock and photos
+
+1. In **Settings**, choose **Digital** or **Analog**.
+2. Tap **Add photos** and select up to 99 pictures from Photos. Keep Still open until it
+   says how many were added.
+3. Tap **Done**. A new photo fades in every 15 minutes.
+
+### 4. Leave it on
+
+1. In the iPad's **Settings → General**, set **Auto-Lock** to **Never**. This affects the
+   whole iPad; change it back if the iPad stops being a clock.
+2. Lower the brightness to suit the room, keep the iPad plugged in, and open Still.
+3. Check now and then that the iPad is not hot and its screen is not lifting. Old
+   batteries that are always charging can swell; if that happens, unplug it and stop
+   using it.
+
+After a restart, open Still again. It cannot start itself, wake a locked screen, or
+override manual locking.
+
+### If something goes wrong
+
+| Problem | What to do |
+| --- | --- |
+| The address says "not found" | The page has not been published yet, or was removed. Try again later. |
+| **Not saved on this iPad yet** | Turn Wi-Fi on, close Still, and open it again from its icon. |
+| It does not open without Wi-Fi | Repeat step 2. If it still fails, Still works but needs Wi-Fi when it opens. |
+| A photo is skipped | Use a JPEG or PNG under 16 MB and 16 megapixels. Download iCloud photos in Photos first. |
+| Photos have disappeared | iOS cleared them to free space. Make room, then add them again. |
+| The time is wrong | Fix it in **Settings → General → Date & Time**. Still follows the iPad. |
+
+#### Safari cannot verify the site
+
+iOS 9 is older than the certificate authority many sites use now, Let's Encrypt's ISRG
+Root X1. Whether rayaq.ca is affected has not been checked on the iPad. If it is:
+
+1. In the iPad's Safari, open `http://x1.i.lencr.org/`. It offers a profile to install.
+2. Tap **More Details** and compare the SHA-256 fingerprint, if shown, with the one for
+   ISRG Root X1 at https://letsencrypt.org/certificates/ on another device.
+3. If it matches, tap **Install**, then open the clock's address again.
+
+This makes the iPad trust that authority for every site, as newer devices already do.
+
+### Updating or removing it
+
+- **Update:** open Still with Wi-Fi on. It downloads any new version in the background and
+  shows it the next time it opens. Photos and settings stay.
+- **Remove:** hold the icon until it shakes, then tap the ×. This deletes Still's photo
+  copies and settings, never the originals in Photos.
+- **Keep the page online.** If the address answers "not found" while the iPad is on Wi-Fi,
+  iOS deletes the saved app. A site that is merely unreachable does no harm.
 
 ## Photos and storage
 
 - Choose up to 99 photos, subject to available storage and a 32 MiB app budget.
+  In a test with six real photos repeated, 99 copies took about 12 MB.
 - Imports run one at a time. Each picture becomes a JPEG copy at most 1024 pixels
   on its longest edge, with orientation corrected. Originals are never changed.
 - JPEG and PNG are supported. Inputs over 16 MB or 16 megapixels are rejected
   before decoding to protect the older iPad; choose a smaller copy instead.
-- Only the current and incoming display images are used during rotation. The
-  photo list uses filenames instead of decoding an album of thumbnails.
-- **Manage selected photos** removes individual copies or clears the selection.
-  To add new pictures from Photos, select them again in Still. Live album syncing
-  is unavailable to this web app.
+- Only the current and incoming display images are used during rotation.
+- To change the selection, tap **Remove all photos** and choose again, or add more.
+  Live album syncing is unavailable to this web app.
 - Photos never leave the device. IndexedDB stores copies; localStorage stores
   preferences. Storage belongs to the web address and browser context. Changing
   the host, clearing Safari data, or storage eviction may require reimporting.

@@ -14,6 +14,10 @@ open decisions, acceptance checks, and progress. Keep it current and distinguish
 requested behavior, proposed defaults, implemented behavior, and verified results.
 `README.md` is the family-facing setup guide once an installation path is chosen.
 
+The owner wants it insanely simple: a digital or analog clock over photos picked from the
+iPad that change slowly, light enough to stay up all the time. Settings hold only those
+choices. Do not add options, schedules, or modes without being asked.
+
 ## Compatibility comes first
 
 - The confirmed target is A1432, the original Wi-Fi iPad mini, supporting up to
@@ -35,7 +39,7 @@ fewer than 100 manually selected photos, and continuous display.
 
 ```text
 public/index.html, style.css   Clock display and settings, old-Safari-compatible CSS
-public/js/core.js             Pure formatting, settings validation, and image sizing
+public/js/core.js             Pure formatting and image sizing
 public/js/clock.js            Clock rendering and minute-boundary scheduling
 public/js/image.js            Input limits, EXIF normalization, bounded resizing
 public/js/storage.js          Atomic IndexedDB metadata/image transactions and quotas

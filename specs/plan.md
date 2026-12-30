@@ -26,6 +26,9 @@ simple installation and little maintenance, not a public App Store product.
 9. Run entirely from the iPad after installation, with no server to keep for it
    (owner, 2026-12-30). Install from `rayaq.ca/family-clock-app`, the owner's own site.
 
+10. Keep it insanely simple and very light (owner, 2026-12-30): choose digital or analog,
+    pick photos, rotate them slowly, stay up all the time. Settings offer nothing else.
+
 ## Device and delivery decision
 
 The owner confirmed model **A1432**: the original Wi-Fi iPad mini, supporting up
@@ -66,13 +69,14 @@ fonts, analytics, or routine network requests. Safari's file input opens the
 system photo picker. The app can store resized copies of selected pictures, but
 cannot observe a Photos album or automatically import new photos.
 
-Implementation limits: up to 99 copies within a 32 MiB encoded-string budget;
+Implementation limits: up to 99 copies within a 32 MiB budget, stored as
+JPEG bytes in an ArrayBuffer (iOS 9 cannot store a Blob; check this on the device);
 1024-pixel maximum output edge at JPEG quality 0.78. Accept JPEG/PNG inputs up to
 16 MB and 16 megapixels, rejecting larger dimensions before decode. Imports run
 sequentially. On this old browser, canvas resizing is a brief main-thread operation;
 there is no assumption of OffscreenCanvas or worker-based image decoding. The
-runtime plus icon totals 47,900 bytes uncompressed at this milestone (under the
-100 KiB automated budget). The static ZIP is about 22 KB; tests and documentation
+runtime plus icon totals 40,722 bytes uncompressed at this milestone (under the
+100 KiB automated budget). The static ZIP is about 21 KB; tests and documentation
 are excluded.
 
 SwiftUI is not suitable for this device. Paid development membership
@@ -93,7 +97,7 @@ These defaults may be adjusted after the compatibility decision.
 
 - Start with a large digital clock. Offer an analog face with hour/minute hands.
 - Hide seconds by default; avoid a second hand or blinking colon in the first
-  version. Use localized 12/24-hour formatting with an explicit preference.
+  version. Show 12-hour time and a spelled-out English date.
 - Follow the device's time zone for both clock and date. Time-zone changes belong
   in Settings → General → Date & Time; there is no app-specific zone selector.
 - Read the device's current wall time, not a running counter. Automatic accuracy
@@ -108,12 +112,11 @@ These defaults may be adjusted after the compatibility decision.
 - Start with a neutral background when no photos are selected.
 - Import only images the person selects; do not request the entire library if a
   compatible selection-only picker is available. No uploads or analytics.
-- Rotate through the saved selection every fifteen minutes by default. Offer a small
-  set of intervals (one, five, fifteen, and thirty minutes).
+- Rotate through the saved selection every fifteen minutes, with no interval setting.
 - Use a brief crossfade, with no continuous zoom or pan. Respect Reduce Motion
   where supported. One photo is static; zero photos keeps the neutral background.
-- Fit or fill the background, with a readable contrast layer behind the clock.
-- Provide add/remove/clear controls and storage/import error messages. Removing
+- Fill the background, with a readable contrast layer behind the clock.
+- Provide controls to add photos and remove them all, and storage/import error messages. Removing
   an imported copy must never delete an original from the photo library.
 - Decode and downsample sequentially to a bounded resolution chosen for the actual
   screen and memory budget. Keep at most the current and next full display images
@@ -141,7 +144,7 @@ These defaults may be adjusted after the compatibility decision.
 
 Accounts, photo uploads, remote albums, weather, alarms, music, widgets, multiple
 simultaneous time zones, subscriptions, a backend, and public-store distribution.
-Night schedules, shuffle, and iPhone-specific layouts can follow demonstrated need.
+Night schedules, 24-hour time, photo framing, intervals, shuffle, and iPhone-specific layouts can follow demonstrated need.
 
 ## Build plan and progress
 
@@ -161,6 +164,10 @@ Night schedules, shuffle, and iPhone-specific layouts can follow demonstrated ne
 - [ ] Verify on the actual iPad.
 - [x] Document family setup and recovery steps in README.
 - [x] Add the offline manifest and a saved-on-this-iPad status in settings.
+- [x] Reduce settings to clock face and photos; spell out the date, store photos as bytes,
+  and remove branding from the screen.
+- [x] Outline installation and troubleshooting in README.
+- [ ] Copy the current `public/` to `rayaq-website` (it holds the first offline version).
 - [ ] Confirm on the iPad: certificate accepted, "Saved on this iPad", reopens in Airplane Mode.
 - [x] Capture and inspect the reproducible README screenshots.
 
@@ -170,8 +177,8 @@ Night schedules, shuffle, and iPhone-specific layouts can follow demonstrated ne
    after a device time-zone change and across daylight-saving transitions.
 2. Agreed display settings persist across relaunch. Returning after suspension or
    changing device time does not leave a drifting clock.
-3. Zero, one, and several selected photos behave correctly. Rotation follows the
-   chosen interval, and settings changes do not create duplicate timers.
+3. Zero, one, and several selected photos behave correctly. Rotation is every 15
+   minutes, and settings changes do not create duplicate timers.
 4. Import cancellation/failure preserves existing photos. Large photo sets do not
    make memory grow with every slideshow cycle. Clearing removes app copies only.
 5. A restart/relaunch retains selected images where supported; an offline relaunch
@@ -188,7 +195,7 @@ Night schedules, shuffle, and iPhone-specific layouts can follow demonstrated ne
 
 ## Verification record
 
-Fourteen automated tests pass in Node and Chromium. Browser tests cover actual
+Sixteen automated tests pass in Node and Chromium. Browser tests cover actual
 image resizing and storage, rotation without network requests, persistence,
 removal, failed imports, unavailable storage, DST, pause/resume, both iPad
 orientations, and keyboard focus. The hidden-page check advances a simulated
