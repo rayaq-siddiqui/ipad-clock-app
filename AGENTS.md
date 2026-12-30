@@ -16,13 +16,15 @@ requested behavior, proposed defaults, implemented behavior, and verified result
 
 ## Compatibility comes first
 
-- The target has a Home button without Touch ID. The exact model and OS are
-  pending; it may be an original iPad mini or iPad mini 2.
+- The confirmed target is A1432, the original Wi-Fi iPad mini, supporting up to
+  iOS 9.3.5. The installed software version is still unconfirmed.
 - Do not assume SwiftUI, current Safari, or current Xcode can target this device.
 - Do not select a deployment minimum until the actual OS is confirmed.
 - A browser preview on a modern computer does not prove old Safari compatibility.
 - Keep the target device's capabilities explicit in `Specs.md`. Verify every
   framework/API and web syntax choice against that target.
+- SwiftUI and service workers are unavailable on this device. A web implementation
+  must support old Safari and cannot assume modern Intl/time-zone formatting APIs.
 
 ## Architecture and scope
 

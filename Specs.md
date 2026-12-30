@@ -22,25 +22,33 @@ simple installation and little maintenance, not a public App Store product.
 
 ## Device and delivery decision
 
-The owner describes an older iPad mini with a Home button and no fingerprint
-reader. This suggests mini 1 (up to iOS 9.3.5/9.3.6, depending on model) or mini 2
-(up to iOS 12.5.7). Confirm the model number and installed OS before choosing a
-stack. Appearance alone is not enough to determine compatibility.
+The owner confirmed model **A1432**: the original Wi-Fi iPad mini, supporting up
+to **iOS 9.3.5**, with a 1024 × 768 display. The installed software version is
+still unconfirmed. This rules out the previously considered iOS 12 path.
 
 Pending answers:
 
-- Exact model/A-number and installed software version.
-- Whether a full-screen Home Screen web app is acceptable.
+- Installed software version (model is confirmed).
+- Whether a full-screen Home Screen web app is acceptable with Wi-Fi needed when
+  reopening it and Auto-Lock manually set to Never.
 
 Candidate approaches, not commitments:
 
 | Option | Benefit | Constraint |
 | --- | --- | --- |
-| Home Screen web app on compatible iOS 12 | Simple URL installation; no signing renewals | Verify old Safari, photo input, local storage, and offline/Home Screen behavior on the actual device; requires Auto-Lock set to Never |
 | Web app on iOS 9 | Can offer a basic hosted clock and photo input | No service workers; do not promise reliable offline relaunch or durable photo storage without device evidence |
 | Native UIKit app | Can control the idle timer while active; local photo storage | Requires a compatible Mac/toolchain and a sustainable signing/install path; a free personal signing profile typically expires after seven days |
 
-SwiftUI is not suitable if the target is iOS 9 or 12. Paid development membership
+The recommended low-maintenance route is an iOS 9-compatible Home Screen web app,
+subject to the owner's acceptance of its reopening and storage limits. Plan for
+network access on launch rather than relying on the browser's HTTP cache. Once
+loaded, the clock and successfully imported photos should not need routine network
+requests. Do not promise offline relaunch or use obsolete application cache as an
+unverified workaround. Photo selection, persistence, hosting/TLS compatibility,
+and time-zone formatting all require actual iOS 9 checks; modern Intl APIs cannot
+be assumed available. Durable hosting is an unresolved delivery requirement.
+
+SwiftUI is not suitable for this device. Paid development membership
 also does not make development/ad hoc signing permanent. TestFlight builds expire
 and are not an unattended long-term installation strategy. Resolve these tradeoffs
 before promising a native installation with no upkeep.
@@ -113,7 +121,8 @@ Night schedules, shuffle, and iPhone-specific layouts can follow demonstrated ne
 - [x] Inspect the empty repository and reference AGENTS.md.
 - [x] Initialize jj alongside the existing Git checkout.
 - [x] Record requirements, likely legacy-device constraints, and project guidance.
-- [ ] Confirm exact model/OS and choose an installation path.
+- [x] Confirm model: A1432, original Wi-Fi iPad mini (maximum iOS 9.3.5).
+- [ ] Confirm installed OS and choose an installation path.
 - [ ] Record the chosen architecture, supported OS, source layout, and build commands.
 - [ ] Build the clock, time-zone settings, and persistence.
 - [ ] Add photo selection, bounded local storage, and slideshow playback.
@@ -145,5 +154,5 @@ Night schedules, shuffle, and iPhone-specific layouts can follow demonstrated ne
 ## Verification record
 
 Planning only. No build, native installation, Safari compatibility, photo picker,
-offline persistence, or power measurements have been performed. Device identity
-and delivery answers are required before implementation decisions are final.
+offline persistence, or power measurements have been performed. The owner supplied
+the device model A1432; installed OS and delivery answers remain pending.

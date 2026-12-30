@@ -3,9 +3,10 @@
 A planned full-screen digital/analog clock with slowly rotating family photos,
 designed to give an older iPad mini a useful place at home.
 
-This repository currently contains requirements and project guidance. The exact
-iPad model and iOS version are being confirmed before choosing the app technology
-and simplest sustainable installation method. There is no runnable app yet.
+This repository currently contains requirements and project guidance. The target
+is an A1432 original Wi-Fi iPad mini, supporting up to iOS 9.3.5. The installed OS
+and simplest sustainable installation method are being confirmed. There is no
+runnable app yet.
 
 - [Specification and progress](Specs.md)
 - [Contributor guidance and jj workflow](AGENTS.md)
