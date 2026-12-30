@@ -1,0 +1,11 @@
+.DS_Store
+.jj/
+.build/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+node_modules/
+dist/
+.env
+.env.*
+!.env.example

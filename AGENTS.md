@@ -1,0 +1,101 @@
+# AGENTS.md
+
+Shared guidance for coding agents working on this family's iPad clock.
+
+## What this is
+
+A quiet, full-screen clock over a rotating selection of family photos, intended
+to give an unused older iPad mini a useful permanent home. This is a personal
+utility, not a public product. Simple installation and little ongoing maintenance
+matter more than adding features.
+
+Read `Specs.md` before changing the implementation. It records requirements,
+open decisions, acceptance checks, and progress. Keep it current and distinguish
+requested behavior, proposed defaults, implemented behavior, and verified results.
+`README.md` is the family-facing setup guide once an installation path is chosen.
+
+## Compatibility comes first
+
+- The target has a Home button without Touch ID. The exact model and OS are
+  pending; it may be an original iPad mini or iPad mini 2.
+- Do not assume SwiftUI, current Safari, or current Xcode can target this device.
+- Do not select a deployment minimum until the actual OS is confirmed.
+- A browser preview on a modern computer does not prove old Safari compatibility.
+- Keep the target device's capabilities explicit in `Specs.md`. Verify every
+  framework/API and web syntax choice against that target.
+
+## Architecture and scope
+
+The repository currently contains planning documents only. Native versus web is
+an open decision, not an established architecture. Once chosen, document the
+actual source layout and exact development commands here.
+
+Keep clock/time-zone logic, photo import/storage, slideshow scheduling, settings,
+and display lifecycle separate enough to verify independently. Prefer platform
+facilities and no dependencies unless they solve a demonstrated requirement.
+Do not add accounts, analytics, uploads, a backend, or public distribution without
+a product need. Never commit family photos, signing keys, or credentials.
+
+## Correctness and power
+
+- Read wall-clock time on every scheduled refresh. Do not advance a stored clock
+  by counting timer callbacks; suspension and clock changes would cause drift.
+- Use named time zones and platform daylight-saving rules, not fixed UTC offsets.
+- Hide seconds by default. Avoid frame loops, sweeping hands, and continuous
+  photo motion. Pause work when the app is inactive and refresh on return.
+- Downsample selected photos to a bounded display resolution, import sequentially,
+  and keep decoded image memory bounded. Never decode an entire album at once.
+- Store imported images locally where supported. Treat storage failures, browser
+  eviction, interrupted imports, and unavailable iCloud files as normal failures.
+- Keep time readable over bright and dark images and support both orientations.
+- An on-screen dark overlay is not a substitute for reducing display brightness.
+- Do not claim always-on behavior across manual locking, app termination, restart,
+  or OS suspension. Document the actual native or web setup requirements.
+
+## Verification
+
+Use meaningful tests for time zones/DST, boundary scheduling, resume behavior,
+slideshow selection, storage failure, and settings persistence as applicable.
+Do not add tests merely to mirror static markup or implementation details.
+
+Native builds require a supported Mac/Xcode toolchain. Web checks must include
+the chosen old Safari feature/syntax baseline and actual-device testing. State
+clearly when these are unavailable; do not call a preview a native build or an
+energy measurement. Record commands, results, and pending device checks in
+`Specs.md`. Never fabricate build, installation, memory, or battery results.
+
+## Version control
+
+Use **jj** for version control. This repository has a colocated Git backend for
+GitHub compatibility; use Git only for inspection or a documented jj limitation.
+
+At the start of work:
+
+```sh
+jj status
+jj log -n 8
+jj git fetch
+```
+
+Preserve existing work. Inspect history and remote bookmarks before selecting a
+base; the initial remote is empty, so do not assume `main@origin` exists. New files
+are tracked automatically. Review `jj diff` before committing. Keep changes
+focused, with a descriptive message such as:
+
+```text
+docs: define the family clock requirements
+
+Record the target device constraints and acceptance checks.
+```
+
+Use the owner's configured identity, not an invented identity. Keep commits local
+unless publication is requested. Do not copy the reference website's automatic
+deployment or direct-to-main policy: this project has no release workflow yet.
+Never rewrite published history or discard unrelated changes. Inspect `jj status`
+for conflicts after rebasing. A detached Git HEAD is normal with jj.
+
+## Communication
+
+Explain user-visible behavior and practical installation steps in plain language.
+Ask for choices only when they affect compatibility, maintenance, or the family's
+experience. Keep implementation detail out of the clock screen and settings.
