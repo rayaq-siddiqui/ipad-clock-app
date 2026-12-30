@@ -19,7 +19,8 @@ requested behavior, proposed defaults, implemented behavior, and verified result
 - The confirmed target is A1432, the original Wi-Fi iPad mini, supporting up to
   iOS 9.3.5. The installed software version is still unconfirmed.
 - Do not assume SwiftUI, current Safari, or current Xcode can target this device.
-- Do not select a deployment minimum until the actual OS is confirmed.
+- Use iOS 9.3.5 as the provisional compatibility target; confirm the installed OS
+  before claiming support on the owner's actual device.
 - A browser preview on a modern computer does not prove old Safari compatibility.
 - Keep the target device's capabilities explicit in `Specs.md`. Verify every
   framework/API and web syntax choice against that target.
@@ -28,11 +29,12 @@ requested behavior, proposed defaults, implemented behavior, and verified result
 
 ## Architecture and scope
 
-The repository currently contains planning documents only. Native versus web is
-an open decision, not an established architecture. Once chosen, document the
-actual source layout and exact development commands here.
+The owner chose a static Home Screen web app: HTML, CSS, and ES5 JavaScript, with
+no runtime framework or build step. Implementation is pending a further requested
+scope review. Document the actual source layout and development commands once
+created. Do not build features that the scope review has not settled.
 
-Keep clock/time-zone logic, photo import/storage, slideshow scheduling, settings,
+Keep device-time logic, photo import/storage, slideshow scheduling, settings,
 and display lifecycle separate enough to verify independently. Prefer platform
 facilities and no dependencies unless they solve a demonstrated requirement.
 Do not add accounts, analytics, uploads, a backend, or public distribution without
@@ -42,7 +44,8 @@ a product need. Never commit family photos, signing keys, or credentials.
 
 - Read wall-clock time on every scheduled refresh. Do not advance a stored clock
   by counting timer callbacks; suspension and clock changes would cause drift.
-- Use named time zones and platform daylight-saving rules, not fixed UTC offsets.
+- Use the iPad's local Date methods and time zone. The owner explicitly removed
+  the separate time-zone selector; do not add a time service or time-zone library.
 - Hide seconds by default. Avoid frame loops, sweeping hands, and continuous
   photo motion. Pause work when the app is inactive and refresh on return.
 - Downsample selected photos to a bounded display resolution, import sequentially,
@@ -56,7 +59,7 @@ a product need. Never commit family photos, signing keys, or credentials.
 
 ## Verification
 
-Use meaningful tests for time zones/DST, boundary scheduling, resume behavior,
+Use meaningful tests for device time/DST, boundary scheduling, resume behavior,
 slideshow selection, storage failure, and settings persistence as applicable.
 Do not add tests merely to mirror static markup or implementation details.
 

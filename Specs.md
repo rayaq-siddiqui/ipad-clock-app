@@ -12,7 +12,8 @@ simple installation and little maintenance, not a public App Store product.
 ## Confirmed requirements
 
 1. A full-screen clock with a switch between digital and analog faces.
-2. A selectable time zone; time updates automatically.
+2. Time updates automatically from the iPad's clock and time zone. The owner
+   explicitly chose to change time zones in iPad Settings instead of this app.
 3. Select multiple images from the iPad photo library and rotate them slowly
    behind the clock.
 4. Keep the screen awake during use, with the necessary setup documented.
@@ -26,27 +27,41 @@ The owner confirmed model **A1432**: the original Wi-Fi iPad mini, supporting up
 to **iOS 9.3.5**, with a 1024 × 768 display. The installed software version is
 still unconfirmed. This rules out the previously considered iOS 12 path.
 
-Pending answers:
+The owner accepted a Home Screen web app with Wi-Fi available at home and asked
+to prioritize minimal resource use and device longevity. The installed software
+version remains unconfirmed; use iOS 9.3.5 as the provisional test target.
 
-- Installed software version (model is confirmed).
-- Whether a full-screen Home Screen web app is acceptable with Wi-Fi needed when
-  reopening it and Auto-Lock manually set to Never.
+The owner then requested another scope review before implementation. Pending:
 
-Candidate approaches, not commitments:
+- Digital only, analog only, or both faces.
+- Rotating photos, one fixed background, or no photos.
+- Continuous display versus manual locking or a requirement for scheduled sleep.
+- A small selected photo set versus a large collection or automatic album updates.
+
+The remaining feature descriptions below are the original proposed scope until
+these answers arrive. Do not implement speculative alternatives in parallel.
+
+Delivery alternatives considered:
 
 | Option | Benefit | Constraint |
 | --- | --- | --- |
 | Web app on iOS 9 | Can offer a basic hosted clock and photo input | No service workers; do not promise reliable offline relaunch or durable photo storage without device evidence |
 | Native UIKit app | Can control the idle timer while active; local photo storage | Requires a compatible Mac/toolchain and a sustainable signing/install path; a free personal signing profile typically expires after seven days |
 
-The recommended low-maintenance route is an iOS 9-compatible Home Screen web app,
-subject to the owner's acceptance of its reopening and storage limits. Plan for
+The chosen route is an iOS 9-compatible Home Screen web app. Plan for
 network access on launch rather than relying on the browser's HTTP cache. Once
 loaded, the clock and successfully imported photos should not need routine network
 requests. Do not promise offline relaunch or use obsolete application cache as an
 unverified workaround. Photo selection, persistence, hosting/TLS compatibility,
-and time-zone formatting all require actual iOS 9 checks; modern Intl APIs cannot
-be assumed available. Durable hosting is an unresolved delivery requirement.
+all require actual iOS 9 checks. Use local JavaScript Date methods; no remote time
+API, bundled time-zone database, or Intl dependency is needed. Durable hosting
+is an unresolved delivery requirement.
+
+Use static HTML, CSS, and ES5 JavaScript, without a framework, build step, external
+fonts, analytics, or routine network requests. Safari's file input opens the
+system photo picker. The app can store resized copies of selected pictures, but
+cannot observe a Photos album or automatically import new photos. Confirm the
+scope review before building the photo storage and slideshow implementation.
 
 SwiftUI is not suitable for this device. Paid development membership
 also does not make development/ad hoc signing permanent. TestFlight builds expire
@@ -67,8 +82,8 @@ These defaults may be adjusted after the compatibility decision.
 - Start with a large digital clock. Offer an analog face with hour/minute hands.
 - Hide seconds by default; avoid a second hand or blinking colon in the first
   version. Use localized 12/24-hour formatting with an explicit preference.
-- Default to the device's time zone; allow a named zone selection. Apply the same
-  zone to the face and optional date label, including daylight-saving transitions.
+- Follow the device's time zone for both clock and date. Time-zone changes belong
+  in Settings → General → Date & Time; there is no app-specific zone selector.
 - Read the device's current wall time, not a running counter. Automatic accuracy
   relies on the device's Date & Time settings; do not add a time server or polling.
 - Refresh near minute boundaries and immediately on return to the foreground,
@@ -122,19 +137,21 @@ Night schedules, shuffle, and iPhone-specific layouts can follow demonstrated ne
 - [x] Initialize jj alongside the existing Git checkout.
 - [x] Record requirements, likely legacy-device constraints, and project guidance.
 - [x] Confirm model: A1432, original Wi-Fi iPad mini (maximum iOS 9.3.5).
-- [ ] Confirm installed OS and choose an installation path.
+- [x] Choose a Home Screen web app with Wi-Fi available when reopening.
+- [x] Simplify timekeeping to the iPad's clock and time zone.
+- [ ] Complete the owner's requested scope review and confirm installed OS.
 - [ ] Record the chosen architecture, supported OS, source layout, and build commands.
-- [ ] Build the clock, time-zone settings, and persistence.
+- [ ] Build the device-time clock and persistence for the agreed settings.
 - [ ] Add photo selection, bounded local storage, and slideshow playback.
 - [ ] Add lifecycle handling and the supported screen-awake behavior.
 - [ ] Verify on the actual iPad and document family setup and recovery steps.
 
 ## Acceptance checks
 
-1. Digital and analog faces agree for fixed instants in the device zone, UTC,
-   America/Toronto around both DST transitions, and Asia/Kathmandu (+05:45).
-2. The date, 12/24-hour selection, and time zone persist across relaunch. Returning
-   after suspension or changing device time does not leave a drifting clock.
+1. Every included clock face agrees with the iPad's local time and date, including
+   after a device time-zone change and across daylight-saving transitions.
+2. Agreed display settings persist across relaunch. Returning after suspension or
+   changing device time does not leave a drifting clock.
 3. Zero, one, and several selected photos behave correctly. Rotation follows the
    chosen interval, and settings changes do not create duplicate timers.
 4. Import cancellation/failure preserves existing photos. Large photo sets do not
@@ -155,4 +172,5 @@ Night schedules, shuffle, and iPhone-specific layouts can follow demonstrated ne
 
 Planning only. No build, native installation, Safari compatibility, photo picker,
 offline persistence, or power measurements have been performed. The owner supplied
-the device model A1432; installed OS and delivery answers remain pending.
+the device model A1432 and accepted web delivery and device-local time. Installed
+OS, final scope, and actual-device verification remain pending.
