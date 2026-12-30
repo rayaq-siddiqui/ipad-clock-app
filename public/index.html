@@ -51,7 +51,26 @@
         <label class="check"><input id="hour-format" type="checkbox"> Use 24-hour time</label>
         <p class="hint">Follows this iPad’s time and time zone. No seconds, no ticking.</p>
       </fieldset>
-      <div id="photo-settings"></div>
+      <fieldset id="photo-settings"><legend>Photos</legend>
+        <p class="hint" id="photo-count">Opening photo storage…</p>
+        <label class="file-button">Add photos from Photos<input id="photo-input" type="file" accept="image/jpeg,image/png" multiple disabled></label>
+        <button id="stop-import" class="secondary hidden" type="button">Stop import</button>
+        <p id="photo-message" class="message" role="status"></p>
+        <label for="photo-interval">Change photo every</label>
+        <select id="photo-interval"><option value="1">1 minute</option><option value="5">5 minutes</option><option value="15">15 minutes</option><option value="30">30 minutes</option></select>
+        <label for="photo-fit">Photo framing</label>
+        <select id="photo-fit"><option value="cover">Fill screen (crop edges)</option><option value="contain">Show whole photo</option></select>
+        <label class="check"><input id="photo-fade" type="checkbox"> Gently fade between photos</label>
+        <button id="manage-photos" class="secondary" type="button" aria-expanded="false" aria-controls="photo-library">Manage selected photos</button>
+        <div id="photo-library" class="hidden"><ul id="photo-list"></ul>
+          <button id="clear-photos" class="secondary" type="button" disabled>Remove all selected photos</button>
+          <div id="clear-confirm" class="hidden"><p class="hint">Remove these copies from Still? Originals in Photos stay untouched.</p>
+            <button id="confirm-clear" class="secondary" type="button">Yes, remove copies</button>
+            <button id="cancel-clear" class="secondary" type="button">Keep photos</button>
+          </div>
+        </div>
+        <p class="hint">Up to 99 JPEG or PNG photos. Small copies stay on this iPad; nothing is uploaded. Safari may clear them if storage is low. Select photos again if that happens.</p>
+      </fieldset>
       <aside class="setup"><h2>Settle in</h2><p>In Safari, tap Share → Add to Home Screen.</p>
         <p>For an always-on clock, set <strong>Settings → General → Auto-Lock → Never</strong> on this iPad. Choose a low screen brightness.</p>
         <p>Keep Wi-Fi available when reopening. If the iPad restarts, open Still again.</p>
@@ -62,6 +81,9 @@
   <noscript><p class="no-script">Enable JavaScript in Safari settings to show the clock.</p></noscript>
   <script src="js/core.js"></script>
   <script src="js/clock.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/image.js"></script>
+  <script src="js/photos.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

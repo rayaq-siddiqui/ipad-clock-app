@@ -8,14 +8,21 @@
       settled = true; clearTimeout(timeout); ready(error);
     }
     function transaction(stores, mode, action, callback) {
-      var tx, result, customError = null;
+      var tx, result, customError = null, called = false;
+      function respond(error, value) {
+        if (called) { return; }
+        called = true; callback(error, value);
+      }
       if (!db) { callback(new Error('Photo storage is unavailable.')); return; }
       try {
         tx = db.transaction(stores, mode);
-        tx.oncomplete = function () { callback(null, result); };
-        tx.onabort = function () { callback(customError || tx.error || new Error('Could not save photos.')); };
+        tx.oncomplete = function () { respond(null, result); };
+        tx.onabort = function () { respond(customError || tx.error || new Error('Could not save photos.')); };
         action(tx, function (value) { result = value; }, function (error) { customError = error; tx.abort(); });
-      } catch (error) { callback(error); }
+      } catch (error) {
+        if (tx) { try { tx.abort(); } catch (ignore) { /* The transaction may already be closed. */ } }
+        respond(error);
+      }
     }
     function open() {
       timeout = setTimeout(function () { finish(new Error('Photo storage did not open. Close other copies of Still and reload.')); }, 8000);
@@ -68,9 +75,11 @@
             if (count >= maxPhotos) { abort(new Error('The selection is full (99 photos). Remove a photo first.')); return; }
             if (bytes + size > maxBytes) { abort(new Error('Photo storage budget reached. Remove a few photos first.')); return; }
             id = String(Date.now()) + '-' + Math.random().toString(36).slice(2, 10);
-            metadata.add({ id: id, name: photo.name, bytes: size });
-            tx.objectStore('images').add(photo.data, id);
-            result(id);
+            try {
+              metadata.add({ id: id, name: photo.name, bytes: size });
+              tx.objectStore('images').add(photo.data, id);
+              result(id);
+            } catch (error) { abort(error); }
           };
         }, callback);
       },

@@ -24,11 +24,12 @@
   document.getElementById('close-settings').onclick = close;
   document.getElementById('scrim').onclick = close;
   panel.onkeydown = function (event) {
-    var nodes, first, last;
+    var nodes, visible = [], first, last, i;
     if (event.keyCode === 27) { close(); }
     if (event.keyCode !== 9) { return; }
     nodes = panel.querySelectorAll('button:not([disabled]), select:not([disabled]), input:not([disabled]), [tabindex="0"]');
-    first = nodes[0]; last = nodes[nodes.length - 1];
+    for (i = 0; i < nodes.length; i += 1) { if (nodes[i].getClientRects().length) { visible.push(nodes[i]); } }
+    first = visible[0]; last = visible[visible.length - 1];
     if (event.shiftKey && document.activeElement === first) { last.focus(); event.preventDefault(); }
     else if (!event.shiftKey && document.activeElement === last) { first.focus(); event.preventDefault(); }
   };

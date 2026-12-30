@@ -92,7 +92,7 @@
       } catch (error) { finish(error); }
     };
     if (!file || file.size > 16 * 1024 * 1024) { finish(new Error('Choose a photo smaller than 16 MB.')); }
-    else { reader.readAsArrayBuffer(file); }
+    else { try { reader.readAsArrayBuffer(file); } catch (error) { finish(error); } }
     return function () { finish(new Error('Import stopped.')); };
   }
   var api = { inspect: inspect, resize: resize };

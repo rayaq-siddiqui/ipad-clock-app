@@ -1,6 +1,6 @@
 # Family iPad Clock — specification
 
-Status: clock implementation complete; photo support and device verification pending.
+Status: first implementation complete; browser checks passing, actual-device verification pending.
 
 ## Purpose
 
@@ -139,8 +139,8 @@ Night schedules, shuffle, and iPhone-specific layouts can follow demonstrated ne
 - [ ] Confirm installed OS when the owner has access to the device.
 - [ ] Record the chosen architecture, supported OS, source layout, and build commands.
 - [x] Build the device-time clock and persistence for the agreed settings.
-- [ ] Add photo selection, bounded local storage, and slideshow playback.
-- [ ] Add lifecycle handling and the supported screen-awake behavior.
+- [x] Add photo selection, bounded local storage, and slideshow playback.
+- [x] Add lifecycle handling and instructions for the supported screen-awake setup.
 - [ ] Verify on the actual iPad and document family setup and recovery steps.
 
 ## Acceptance checks
@@ -167,7 +167,11 @@ Night schedules, shuffle, and iPhone-specific layouts can follow demonstrated ne
 
 ## Verification record
 
-Clock milestone: four Node logic tests pass. A Chromium check verified switching
-faces and saved preferences after reload without JavaScript errors. Photos are
-the next milestone. These checks do not establish iOS 9 compatibility or energy
-use; actual-device validation and the installed OS remain pending.
+Twelve automated tests pass in Node and Chromium. Browser tests cover actual
+image resizing and storage, rotation without network requests, persistence,
+removal, failed imports, unavailable storage, DST, pause/resume, both iPad
+orientations, and keyboard focus. The hidden-page check advances a simulated
+clock two hours; this is not a two-hour physical-device test or an energy measure.
+All shipped JavaScript parses as ES5. Digital, analog, and settings screenshots
+were visually reviewed at 1024 × 768. Actual iOS 9 compatibility, Auto-Lock,
+Home Screen storage, and energy measurements remain unverified.

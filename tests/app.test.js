@@ -1,0 +1,157 @@
+'use strict';
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const {browser} = require('./helpers.cjs');
+const publicDir = path.join(__dirname,'../public');
+
+async function fixture(options = {}) {
+  const b = await browser();
+  const context = await b.newContext({viewport:{width:1024,height:768},timezoneId:'America/Toronto'});
+  const page = await context.newPage(), errors = [], requests = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.route('**/*', route => {
+    const url = new URL(route.request().url()); requests.push(url.href);
+    if(url.hostname !== 'still.test') throw Error('Unexpected network request '+url.href);
+    const pathname = url.pathname === '/' ? '/index.html' : url.pathname;
+    const mime = pathname.endsWith('.js') ? 'text/javascript' : pathname.endsWith('.css') ? 'text/css' : pathname.endsWith('.svg') ? 'image/svg+xml' : 'text/html';
+    route.fulfill({contentType:mime,body:fs.readFileSync(path.join(publicDir,pathname))});
+  });
+  if(options.init) await page.addInitScript(options.init);
+  await page.clock.install({time:new Date('2026-03-08T06:59:30Z')});
+  await page.goto('http://still.test/');
+  return {b,page,errors,requests};
+}
+async function photo(page, color, name) {
+  const data = await page.evaluate(color => {
+    const c = document.createElement('canvas'); c.width=1600; c.height=1200;
+    const ctx=c.getContext('2d'); ctx.fillStyle=color; ctx.fillRect(0,0,1600,1200);
+    return c.toDataURL('image/png').split(',')[1];
+  },color);
+  return {name,mimeType:'image/png',buffer:Buffer.from(data,'base64')};
+}
+async function openSettings(page) { await page.getByRole('button',{name:'Settings',exact:false}).click(); }
+async function imported(page, count) {
+  await page.waitForFunction(count => document.getElementById('photo-count').textContent === count+' of 99 photos selected',count);
+}
+async function savedImages(page) {
+  return page.evaluate(() => new Promise((resolve,reject) => {
+    const req=indexedDB.open('still.photos',1);
+    req.onsuccess=() => {
+      const db=req.result, rows=[], tx=db.transaction('images'), cursor=tx.objectStore('images').openCursor();
+      cursor.onsuccess=() => { const row=cursor.result; if(row){rows.push(row.value);row.continue();} };
+      tx.oncomplete=() => {db.close();resolve(rows);}; tx.onabort=() => reject(tx.error);
+    };
+  }));
+}
+
+test('picker imports resized photos, rotates without network, persists, and removes copies', async () => {
+  const {b,page,errors,requests}=await fixture();
+  try {
+    await openSettings(page); await imported(page,0);
+    const red=await photo(page,'#c06040','red.png'), blue=await photo(page,'#406080','blue.png');
+    await page.setInputFiles('#photo-input',[red,blue]);
+    await imported(page,2);
+    await page.waitForFunction(() => document.getElementById('photo-a').style.backgroundImage || document.getElementById('photo-b').style.backgroundImage);
+    const rows=await savedImages(page);
+    assert.equal(rows.length,2);
+    const dimensions=await page.evaluate(data => new Promise(resolve => {
+      const img=new Image();img.onload=()=>resolve([img.naturalWidth,img.naturalHeight]);img.src=data;
+    }),rows[0]);
+    assert.deepEqual(dimensions,[1024,768]);
+    await page.selectOption('#photo-interval','1');
+    await page.getByRole('button',{name:'Close settings'}).click();
+    const before=await page.locator('.photo').evaluateAll(nodes=>nodes.map(n=>n.style.backgroundImage));
+    const requestCount=requests.length;
+    await page.clock.runFor(62000);
+    await page.waitForFunction(() => document.getElementById('photo-a').style.opacity === '1');
+    const after=await page.locator('.photo').evaluateAll(nodes=>nodes.map(n=>n.style.backgroundImage));
+    assert.notDeepEqual(before,after);
+    assert.equal(requests.length,requestCount,'slideshow must not make network requests');
+    assert.equal(await page.locator('#digits').textContent(),'3:00','clock crosses DST using the device zone');
+    await page.clock.runFor(1500);
+    assert.equal(await page.locator('.photo').evaluateAll(nodes=>nodes.filter(n=>n.style.backgroundImage).length),1,'old image released after fade');
+    await page.reload(); await imported(page,2);
+    await openSettings(page);
+    assert.equal(await page.locator('#photo-interval').inputValue(),'1');
+    await page.getByRole('button',{name:'Manage selected photos'}).click();
+    await page.getByRole('button',{name:'Remove red.png',exact:true}).click(); await imported(page,1);
+    await page.getByRole('button',{name:'Remove all selected photos',exact:true}).click();
+    await page.getByRole('button',{name:'Keep photos'}).click(); await imported(page,1);
+    await page.getByRole('button',{name:'Remove all selected photos',exact:true}).click();
+    await page.getByRole('button',{name:'Yes, remove copies'}).click(); await imported(page,0);
+    assert.equal((await savedImages(page)).length,0);
+    assert.deepEqual(errors,[]);
+  } finally {await b.close();}
+});
+
+test('hidden pages pause clock and slideshow; returning refreshes immediately',async()=>{
+  const {b,page,errors}=await fixture();
+  try {
+    await openSettings(page); await imported(page,0);
+    await page.setInputFiles('#photo-input',[await photo(page,'#305050','one.png'),await photo(page,'#505030','two.png')]);
+    await imported(page,2); await page.selectOption('#photo-interval','1');
+    await page.getByRole('button',{name:'Close settings'}).click();
+    await page.evaluate(()=>{
+      window.testHidden=true; Object.defineProperty(document,'hidden',{configurable:true,get:()=>window.testHidden});
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    const old=await page.locator('#digits').textContent();
+    const images=await page.locator('.photo').evaluateAll(nodes=>nodes.map(n=>n.style.backgroundImage));
+    await page.clock.runFor(2*60*60*1000);
+    assert.equal(await page.locator('#digits').textContent(),old);
+    assert.deepEqual(await page.locator('.photo').evaluateAll(nodes=>nodes.map(n=>n.style.backgroundImage)),images);
+    await page.evaluate(()=>{window.testHidden=false;document.dispatchEvent(new Event('visibilitychange'));});
+    assert.equal(await page.locator('#digits').textContent(),'4:59');
+    assert.deepEqual(errors,[]);
+  } finally {await b.close();}
+});
+
+test('failed imports preserve photos and storage failure leaves a working clock',async()=>{
+  const first=await fixture();
+  try {
+    const {page}=first; await openSettings(page); await imported(page,0);
+    await page.setInputFiles('#photo-input',[await photo(page,'#506050','keep.png')]); await imported(page,1);
+    await page.setInputFiles('#photo-input',[{name:'broken.png',mimeType:'image/png',buffer:Buffer.from('invalid')}]);
+    await page.waitForFunction(()=>document.getElementById('photo-message').textContent.indexOf('skipped')>=0);
+    await imported(page,1); assert.equal((await savedImages(page)).length,1);
+    await page.setInputFiles('#photo-input',[]); await imported(page,1);
+    assert.deepEqual(first.errors,[]);
+  } finally {await first.b.close();}
+  const second=await fixture({init:()=>{
+    Object.defineProperty(window,'indexedDB',{get(){throw new Error('Storage blocked');}});
+    Object.defineProperty(window,'localStorage',{get(){throw new Error('Storage blocked');}});
+  }});
+  try {
+    const {page}=second; await openSettings(page);
+    await page.waitForFunction(()=>document.getElementById('photo-message').textContent.indexOf('clock still works')>=0);
+    assert.equal(await page.locator('#photo-input').isDisabled(),true);
+    await page.selectOption('#clock-style','analog');
+    await page.getByRole('button',{name:'Close settings'}).click();
+    assert.equal(await page.locator('#analog').isVisible(),true);
+    await page.clock.runFor(60000);
+    assert.equal(await page.locator('#analog').getAttribute('aria-label'),'3:00 AM');
+    assert.deepEqual(second.errors,[]);
+  } finally {await second.b.close();}
+});
+
+test('layouts fit both iPad orientations and settings contain keyboard focus',async()=>{
+  const {b,page,errors}=await fixture();
+  try {
+    for(const size of [{width:1024,height:768},{width:768,height:1024},{width:375,height:667}]) {
+      await page.setViewportSize(size);
+      for(const face of ['digital','analog']) {
+        await openSettings(page); await page.selectOption('#clock-style',face);
+        await page.getByRole('button',{name:'Close settings'}).click();
+        const box=await page.locator(face==='digital'?'#digits':'#analog').boundingBox();
+        assert.ok(box.x>=0&&box.y>=0&&box.x+box.width<=size.width&&box.y+box.height<=size.height);
+      }
+    }
+    await openSettings(page); await page.locator('#manage-photos').focus(); await page.keyboard.press('Tab');
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'close-settings');
+    await page.keyboard.press('Shift+Tab'); assert.equal(await page.evaluate(()=>document.activeElement.id),'manage-photos');
+    await page.keyboard.press('Escape'); assert.equal(await page.evaluate(()=>document.activeElement.id),'open-settings');
+    assert.deepEqual(errors,[]);
+  } finally {await b.close();}
+});

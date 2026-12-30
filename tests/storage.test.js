@@ -28,8 +28,17 @@ test('photo database preserves atomic writes, enforces caps, and removes copies'
       let budget = false;
       try { await call('add',{name:'too big',data:'x'.repeat(17*1024*1024)}); } catch(e) { budget = /budget/.test(e.message); }
       const empty = (await call('list')).length;
-      return {saved,removed,cap,count,budget,empty};
+      const originalAdd=IDBObjectStore.prototype.add;
+      let callbacks=0;
+      IDBObjectStore.prototype.add=function(...args) {
+        if(this.name==='images') throw new DOMException('Write failed','DataCloneError');
+        return originalAdd.apply(this,args);
+      };
+      await new Promise(resolve=>db.add({name:'partial',data:'test'},error=>{callbacks++;resolve(error);}));
+      IDBObjectStore.prototype.add=originalAdd;
+      const atomic=(await call('list')).length===0;
+      return {saved,removed,cap,count,budget,empty,atomic,callbacks};
     });
-    assert.deepEqual(result,{saved:'data:image/jpeg;base64,test',removed:null,cap:true,count:99,budget:true,empty:0});
+    assert.deepEqual(result,{saved:'data:image/jpeg;base64,test',removed:null,cap:true,count:99,budget:true,empty:0,atomic:true,callbacks:1});
   } finally { await b.close(); }
 });
