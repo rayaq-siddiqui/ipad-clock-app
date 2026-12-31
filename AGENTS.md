@@ -44,7 +44,7 @@ public/index.html, style.css   Clock display and settings, old-Safari-compatible
 public/js/core.js             Pure formatting and image sizing
 public/js/clock.js            Clock rendering and minute-boundary scheduling
 public/js/image.js            Input limits, EXIF normalization, bounded resizing
-public/js/storage.js          Atomic IndexedDB metadata/image transactions and quotas
+public/js/storage.js          IndexedDB photo copies and their list, with quotas
 public/js/scenes.js           The 100 drawn backgrounds, generated as small SVGs
 public/js/photos.js           Sequential import, selection UI, slideshow, lifecycle
 public/js/app.js              Settings, focus handling, and application lifecycle
@@ -85,6 +85,7 @@ a product need. Never commit family photos, signing keys, or credentials.
   photo motion. Pause work when the app is inactive and refresh on return.
 - Downsample selected photos to a bounded display resolution, import sequentially,
   and keep decoded image memory bounded. Never decode an entire album at once.
+- Never open one IndexedDB transaction over two stores: Safari 9 throws (WebKit bug 136937).
 - Store imported images locally where supported. Treat storage failures, browser
   eviction, interrupted imports, and unavailable iCloud files as normal failures.
 - Keep time readable over bright and dark images and support both orientations.

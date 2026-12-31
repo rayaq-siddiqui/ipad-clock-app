@@ -217,7 +217,7 @@ simultaneous time zones, subscriptions, a backend, and public-store distribution
 
 ## Verification record
 
-2026-12-31, web app: 25 automated tests pass in Node and Chromium. They cover image resizing
+2026-12-31, web app: 26 automated tests pass in Node and Chromium. They cover image resizing
 and storage, shuffling, the 10-minute interval, night hours, persistence, removal, failed
 imports, unavailable storage, DST, pause/resume, both orientations, and keyboard focus. All
 shipped JavaScript parses as ES5. The README pictures were rendered and inspected.
@@ -227,6 +227,10 @@ reopening offline, and energy use, have not been recorded.
 
 2026-12-30, native app: all seven sources compile for armv7 / iOS 9.0 with clang 18 against
 the iOS 9.3 SDK. It has not been linked, packaged, installed, or run.
+
+2026-12-31, on the owner's iPad: adding photos did not work. Likely cause, from WebKit bug
+136937: Safari 9 cannot open a transaction over two stores, which every import did. Fixed and
+tested against a simulation of that fault; not yet confirmed on the iPad.
 
 ## Upkeep
 

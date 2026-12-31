@@ -313,3 +313,25 @@ test('without photos all 100 drawn scenes appear before any repeats, and nights 
     assert.equal(requests.length,count); assert.deepEqual(errors,[]);
   } finally {await b.close();}
 });
+
+test('photos can be added and removed where a transaction cannot span two stores, as in Safari 9',async()=>{
+  // https://bugs.webkit.org/show_bug.cgi?id=136937
+  const {b,page,errors}=await fixture({init:()=>{
+    const transaction=IDBDatabase.prototype.transaction;
+    IDBDatabase.prototype.transaction=function(stores,mode){
+      if(Array.isArray(stores)&&stores.length>1) throw new DOMException('An operation failed because the requested database object could not be found.','NotFoundError');
+      return transaction.call(this,stores,mode);
+    };
+  }});
+  try {
+    await openSettings(page); await imported(page,0);
+    await page.setInputFiles('#photo-input',[await photo(page,'#305050','one.png'),await photo(page,'#505030','two.png')]);
+    await page.waitForFunction(()=>/added/.test(document.getElementById('photo-message').textContent));
+    assert.equal(await page.locator('#photo-message').textContent(),'2 added.');
+    await page.reload(); await imported(page,2);
+    await page.waitForFunction(()=>document.querySelector('.photo[style*="blob:"]'));
+    await openSettings(page); page.once('dialog',dialog=>dialog.accept());
+    await page.getByRole('button',{name:'Remove all photos'}).click(); await imported(page,0);
+    assert.equal((await savedImages(page)).length,0); assert.deepEqual(errors,[]);
+  } finally {await b.close();}
+});

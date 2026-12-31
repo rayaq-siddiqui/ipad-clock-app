@@ -38,8 +38,21 @@ test('photo database preserves atomic writes, enforces caps, and removes copies'
       await new Promise(resolve=>db.add({name:'partial',data:new ArrayBuffer(4)},error=>{callbacks++;resolve(error);}));
       IDBObjectStore.prototype.add=originalAdd;
       const atomic=(await call('list')).length===0;
-      return {saved,counted,removed,cap,count,budget,empty,atomic,callbacks};
+      const pictures=()=>new Promise(resolve=>{const open=indexedDB.open('still.photos',1);open.onsuccess=()=>{
+        const count=open.result.transaction('images').objectStore('images').count();count.onsuccess=()=>{open.result.close();resolve(count.result);};};});
+      IDBObjectStore.prototype.add=function(...args) {
+        if(this.name==='metadata') throw new DOMException('Write failed','QuotaExceededError');
+        return originalAdd.apply(this,args);
+      };
+      const unlisted=await new Promise(resolve=>db.add({name:'unlisted',data:new ArrayBuffer(4)},error=>resolve(Boolean(error))));
+      IDBObjectStore.prototype.add=originalAdd;
+      const leftovers=await pictures();
+      // A photo saved by an earlier version, under its plain id.
+      await new Promise(resolve=>{const open=indexedDB.open('still.photos',1);open.onsuccess=()=>{
+        const tx=open.result.transaction(['images'],'readwrite');tx.objectStore('images').add(new Uint8Array([9]).buffer,'older');tx.oncomplete=()=>{open.result.close();resolve();};};});
+      const older=Array.from(new Uint8Array(await call('get','older')));
+      return {saved,counted,removed,cap,count,budget,empty,atomic,callbacks,unlisted,leftovers,older};
     });
-    assert.deepEqual(result,{saved:[255,216,7],counted:3,removed:null,cap:true,count:99,budget:true,empty:0,atomic:true,callbacks:1});
+    assert.deepEqual(result,{saved:[255,216,7],counted:3,removed:null,cap:true,count:99,budget:true,empty:0,atomic:true,callbacks:1,unlisted:true,leftovers:0,older:[9]});
   } finally { await b.close(); }
 });
