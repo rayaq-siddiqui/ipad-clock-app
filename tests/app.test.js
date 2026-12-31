@@ -347,7 +347,7 @@ test('weather sits in the corner, refreshes, opens the forecast and leaves when 
   const {b,page,errors}=await fixture({weather:()=>{asked++;return answer;}});
   try {
     const corner=page.locator('#open-weather');
-    await page.waitForTimeout(200);
+    await page.waitForLoadState('networkidle');
     assert.equal(await corner.isVisible(),false,'nothing in the corner without weather');
     answer=forecast({temp:-7,icon:'snow'});
     await page.clock.runFor(31000); await corner.waitFor();
@@ -362,7 +362,7 @@ test('weather sits in the corner, refreshes, opens the forecast and leaves when 
     assert.ok(await page.evaluate(()=>document.querySelector('.weather-now use').getBoundingClientRect().width>50),'icons are drawn');
     answer=null; // Wi-Fi is gone.
     await page.clock.runFor(125*60000);
-    assert.equal(await page.locator('.weather-none').isVisible(),true);
+    await page.locator('.weather-none').waitFor(); // Once the last failed request has come back.
     await page.getByRole('button',{name:'Back to clock'}).click();
     assert.equal(await corner.isVisible(),false); assert.equal(await page.locator('#digits').isVisible(),true);
     answer=forecast({temp:4,age:5*3600});
