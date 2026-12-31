@@ -35,6 +35,11 @@ simple installation and little maintenance, not a public App Store product.
     background without photos from 9 PM to 7 AM (owner, 2026-12-30). Implemented in the web
     app only; `ios/` still has the earlier design and 15-minute order.
 
+13. Rotate 100 drawn backgrounds as well as photos, with the same black nights (owner,
+    2026-12-31). Implemented in the web app: ten kinds of scene in ten palettes, drawn on the
+    device. Taking turns with photos one for one is our choice, so a few photos are not lost
+    among 100 scenes.
+
 ## Device and delivery decision
 
 **In use: the web app.** The owner chose it on 2026-12-30 after weighing a native app: it needs
@@ -122,13 +127,13 @@ These defaults may be adjusted after the compatibility decision.
 
 ### Photos
 
-- Start with a neutral background when no photos are selected.
+- Without photos, rotate the drawn scenes alone.
 - Import only images the person selects; do not request the entire library if a
   compatible selection-only picker is available. No uploads or analytics.
 - During the day, show the saved photos in shuffled order, a new one every ten minutes,
   with no interval setting. Each appears once before any repeats.
 - Use a brief crossfade, with no continuous zoom or pan. Respect Reduce Motion
-  where supported. One photo is static; zero photos keeps the neutral background.
+  where supported. 
 - Fill the background, with a readable contrast layer behind the clock.
 - Provide controls to add photos and remove them all, and storage/import error messages. Removing
   an imported copy must never delete an original from the photo library.
@@ -212,10 +217,10 @@ simultaneous time zones, subscriptions, a backend, and public-store distribution
 
 ## Verification record
 
-2026-12-31, web app: 22 automated tests pass in Node and Chromium. They cover image resizing
+2026-12-31, web app: 25 automated tests pass in Node and Chromium. They cover image resizing
 and storage, shuffling, the 10-minute interval, night hours, persistence, removal, failed
 imports, unavailable storage, DST, pause/resume, both orientations, and keyboard focus. All
-shipped JavaScript parses as ES5. The six README pictures were rendered and inspected.
+shipped JavaScript parses as ES5. The README pictures were rendered and inspected.
 Chromium has no application cache, so tests cover the manifest's file list and the status
 messages only. Results on the owner's iPad, including Auto-Lock, Home Screen storage,
 reopening offline, and energy use, have not been recorded.

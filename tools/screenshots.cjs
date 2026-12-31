@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {browser} = require('../tests/helpers.cjs');
 const root = path.resolve(__dirname,'../public');
+const scenes = require('../public/js/scenes.js');
 const output = path.resolve(__dirname,'../docs/images');
 const types = {'.html':'text/html','.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml','.png':'image/png'};
 const server = http.createServer((req,res) => {
@@ -39,6 +40,7 @@ const scene = `<body style="margin:0"><svg xmlns="http://www.w3.org/2000/svg" wi
     const open = async (width,height,time) => {
       const page = await b.newPage({viewport:{width,height},deviceScaleFactor:1,timezoneId:'America/Toronto'});
       page.on('pageerror',error=>errors.push(error.message));
+      await page.addInitScript(()=>{Math.random=()=>0.11;}); // The same drawn scene every time.
       await page.clock.install({time:new Date(time)});
       await page.goto('http://127.0.0.1:'+server.address().port);
       await page.waitForFunction(()=>document.getElementById('photo-count').textContent==='0 of 99 photos');
@@ -49,12 +51,13 @@ const scene = `<body style="margin:0"><svg xmlns="http://www.w3.org/2000/svg" wi
       await page.locator('#open-settings').click();
       await page.setInputFiles('#photo-input',photo);
       await page.waitForFunction(()=>document.getElementById('photo-count').textContent==='1 of 99 photos');
-      await page.waitForFunction(()=>Array.from(document.querySelectorAll('.photo')).some(node=>getComputedStyle(node).opacity==='1'));
+      await page.waitForFunction(()=>{const node=document.querySelector('.photo[style*="blob:"]');return node&&getComputedStyle(node).opacity==='1';});
+      await page.clock.runFor(1500); // The fade has ended, so the old background goes.
       await page.locator('#settings').evaluate(node=>Promise.all(node.getAnimations().map(item=>item.finished)));
     };
     const morning = '2026-12-30T15:08:00Z', evening = '2026-12-31T03:08:00Z';
     let page = await open(1024,768,morning);
-    await save(page,'no-photos');
+    await save(page,'drawn');
     await addPhoto(page);
     await save(page,'settings');
     await page.locator('#close-settings').click();
@@ -68,8 +71,12 @@ const scene = `<body style="margin:0"><svg xmlns="http://www.w3.org/2000/svg" wi
     await addPhoto(page);
     await page.locator('#close-settings').click();
     await save(page,'portrait');
+    const sheet = await b.newPage({viewport:{width:1200,height:900}});
+    await sheet.setContent('<body style="margin:0;font-size:0">'+Array.from({length:scenes.count},(_,n)=>
+      '<img width="120" height="90" src="data:image/svg+xml,'+encodeURIComponent(scenes.svg(n)).replace(/'/g,'%27')+'">').join(''));
+    await save(sheet,'scenes');
     if(errors.length) throw Error(errors.join('\n'));
-    console.log('Rendered six views in docs/images/.');
+    console.log('Rendered seven views in docs/images/.');
   } finally {
     if(b) await b.close();
     await new Promise(resolve=>server.close(resolve));

@@ -1,7 +1,7 @@
 # Still
 
 A quiet clock for an old iPad. It fills the screen with the time, digital or analog, over
-your own photos.
+your own photos and 100 drawn landscapes.
 
 ![Digital clock over a landscape](docs/images/digital.png)
 
@@ -9,8 +9,10 @@ your own photos.
 | --- | --- | --- |
 | ![Analog clock](docs/images/analog.png) | ![Black background at night](docs/images/night.png) | ![Settings](docs/images/settings.png) |
 
-- **Photos** change every 10 minutes in random order. Each shows once before any repeats.
-- **From 9 PM to 7 AM** the background is black, with no photos.
+- **The background changes every 10 minutes**, in random order. Your photos and the drawn
+  landscapes take turns, and each shows once before any repeats. With no photos added, the
+  landscapes show on their own.
+- **From 9 PM to 7 AM** the background is black.
 - **Everything stays on the iPad.** There are no accounts, uploads, ads, or tracking, and it
   is designed to keep working without Wi-Fi.
 - **It is small:** plain HTML, CSS, and JavaScript, under 50 KB, with nothing else to download.
@@ -19,15 +21,16 @@ It was made for one family's original iPad mini (A1432, iOS 9.3.5) and is delibe
 simple: there are no other settings.
 
 <details>
-<summary>More pictures: upright, and before adding photos</summary>
+<summary>More pictures: upright, a drawn landscape, and all 100 of them</summary>
 
 <img src="docs/images/portrait.png" alt="Digital clock on an upright iPad" width="384">
-<img src="docs/images/no-photos.png" alt="Sunrise background before any photos are added" width="512">
+<img src="docs/images/drawn.png" alt="Digital clock over a drawn landscape" width="512">
+<img src="docs/images/scenes.png" alt="All 100 drawn landscapes" width="912">
 
 </details>
 
-The pictures are Chromium renders at the iPad's resolution, with a fixed time and a drawn
-landscape. They are not photos of an iPad.
+The pictures are Chromium renders at the iPad's resolution, with a fixed time and a made-up
+photo. They are not photos of an iPad.
 
 ## Install it on the iPad
 
@@ -65,8 +68,8 @@ is no App Store, computer, or account involved. Allow about ten minutes.
 1. In **Settings**, choose **Digital** or **Analog**.
 2. Tap **Add photos** and select up to 99 pictures from Photos. Keep Still open until it
    says how many were added.
-3. Tap **Done**. During the day a new photo fades in every 10 minutes,
-   in random order. From 9 PM to 7 AM the background is black, with no photos.
+   You can skip this: the drawn landscapes need no setup.
+3. Tap **Done**.
 
 ### 4. Leave it on
 

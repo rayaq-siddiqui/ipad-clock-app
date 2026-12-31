@@ -53,7 +53,8 @@ test('picker imports resized photos, rotates without network, persists, and remo
     const red=await photo(page,'#c06040','red.png'), blue=await photo(page,'#406080','blue.png');
     await page.setInputFiles('#photo-input',[red,blue]);
     await imported(page,2);
-    await page.waitForFunction(() => document.getElementById('photo-a').style.backgroundImage || document.getElementById('photo-b').style.backgroundImage);
+    await page.waitForFunction(() => document.querySelector('.photo[style*="blob:"]'));
+    await page.clock.runFor(1500);
     const rows=await savedImages(page);
     assert.equal(rows.length,2);
     const dimensions=await page.evaluate(bytes => new Promise(resolve => {
@@ -66,7 +67,7 @@ test('picker imports resized photos, rotates without network, persists, and remo
     const before=await page.locator('.photo').evaluateAll(nodes=>nodes.map(n=>n.style.backgroundImage));
     const requestCount=requests.length;
     await page.clock.runFor(10*60000+100);
-    await page.waitForFunction(() => document.getElementById('photo-a').style.opacity === '1');
+    await page.waitForFunction(() => document.querySelector('.drawn[style*="data:image"][style*="opacity: 1"]'));
     const after=await page.locator('.photo').evaluateAll(nodes=>nodes.map(n=>n.style.backgroundImage));
     assert.notDeepEqual(before,after);
     assert.equal(requests.length,requestCount,'slideshow must not make network requests');
@@ -98,12 +99,13 @@ test('the slideshow frees each photo it is finished with',async()=>{
     await imported(page,3);
     const shown=()=>page.locator('.photo').evaluateAll(nodes=>nodes.map(n=>n.style.backgroundImage).join(''));
     await page.waitForFunction(()=>document.querySelectorAll('.photo[style*="blob:"]').length===1);
+    await page.clock.runFor(1500);
     for(let i=0;i<7;i++) {
       const before=await shown();
       await page.clock.runFor(10*60000+100);
       await page.waitForFunction(old=>Array.from(document.querySelectorAll('.photo')).map(n=>n.style.backgroundImage).join('')!==old,before);
       await page.clock.runFor(1500);
-      assert.equal(await page.evaluate(()=>window.liveUrls.size),1);
+      assert.equal(await page.evaluate(()=>window.liveUrls.size),i%2,'photos and drawn scenes take turns');
     }
     page.once('dialog',dialog=>dialog.accept());
     await page.getByRole('button',{name:'Remove all photos'}).click(); await imported(page,0);
@@ -236,7 +238,7 @@ test('nights are black without photos, and photos return at seven',async()=>{
     await page.clock.runFor(60000); assert.equal(await loaded(),1,'8:59 PM');
     await page.clock.runFor(31000);
     assert.equal(await loaded(),0,'9 PM'); assert.equal(await colour(),'rgb(0, 0, 0)none');
-    assert.equal(await page.locator('.sea').isVisible(),false); assert.equal(await page.locator('#digits').isVisible(),true);
+    assert.equal(await page.locator('#digits').isVisible(),true);
     await page.setInputFiles('#photo-input',[await photo(page,'#503050','three.png')]); await imported(page,3);
     assert.match(await page.locator('#photo-message').textContent(),/7 AM to 9 PM/);
     await page.reload(); await imported(page,3);
@@ -258,12 +260,14 @@ test('photos change every ten minutes and each appears once per round',async()=>
     const files=[]; for(const c of ['#305050','#505030','#503050','#203040']) files.push(await photo(page,c,c+'.png'));
     await page.setInputFiles('#photo-input',files); await imported(page,4);
     const count=n=>page.waitForFunction(n=>window.seen.length===n&&document.querySelectorAll('.photo[style*="blob:"]').length===1,n);
-    await count(1);
+    await count(1); await page.clock.runFor(1500);
+    const drawn=()=>page.locator('.drawn[style*="data:image"]').count();
     for(let i=2;i<=12;i++) {
-      await page.clock.runFor(9*60000); assert.equal(await page.evaluate(()=>window.seen.length),i-1);
-      await page.clock.runFor(60100);
-      await page.waitForFunction(n=>window.seen.length===n&&document.querySelector('.photo[style*="blob:"][style*="opacity: 1"]'),i);
-      await page.waitForFunction(()=>document.querySelectorAll('.photo[style*="blob:"]').length===2);
+      // Ten minutes of a drawn scene, then the next photo.
+      await page.clock.runFor(10*60000-3000); assert.equal(await drawn(),0);
+      await page.clock.runFor(3000); assert.equal(await drawn(),1);
+      await page.clock.runFor(10*60000-3000); assert.equal(await page.evaluate(()=>window.seen.length),i-1);
+      await page.clock.runFor(3000); await page.waitForFunction(()=>document.querySelector('.photo[style*="blob:"][style*="opacity: 1"]'));
       await page.clock.runFor(1500); await count(i);
     }
     const seen=await page.evaluate(()=>window.seen);
@@ -280,7 +284,7 @@ test('the time fills the width without clipping, even with wide digits',async()=
       for(const size of [{width:1024,height:768},{width:768,height:1024}]) {
         await page.setViewportSize(size);
         // The refit follows the resize event; this times out if it never happens.
-        await page.waitForFunction(()=>{const w=document.getElementById('digits').getBoundingClientRect().width;return w>innerWidth*.7&&w<innerWidth;});
+        await page.waitForFunction(()=>{const w=document.getElementById('digits').getBoundingClientRect().width;return w>innerWidth*.7&&document.getElementById('digits').getBoundingClientRect().right<=innerWidth-16;});
         const long=time.includes('T14');
         for(const text of long?['12:00','10:08','20:08','00:00']:['9:08','8:00']) {
           const box=await page.evaluate(text=>{
@@ -293,4 +297,19 @@ test('the time fills the width without clipping, even with wide digits',async()=
       }
     } finally {await b.close();}
   }
+});
+
+test('without photos all 100 drawn scenes appear before any repeats, and nights stay black',async()=>{
+  const {b,page,errors,requests}=await fixture({time:'2026-06-15T11:00:30Z'}); // 7 AM
+  try {
+    await page.waitForFunction(()=>document.querySelector('.drawn[style*="data:image"]'));
+    const current=()=>page.evaluate(()=>Array.from(document.querySelectorAll('.photo')).filter(n=>n.style.opacity==='1').map(n=>n.style.backgroundImage).join());
+    const count=requests.length, seen=[await current()];
+    while(seen.length<80) {await page.clock.runFor(10*60000);seen.push(await current());} // until 8:10 PM
+    assert.equal(new Set(seen).size,80);
+    await page.clock.runFor(60*60000); assert.equal(await current(),'','black after 9 PM');
+    await page.clock.runFor(10*60*60000);
+    for(let i=0;i<8;i++) {const next=await current();assert.ok(next&&!seen.includes(next));seen.push(next);await page.clock.runFor(10*60000);}
+    assert.equal(requests.length,count); assert.deepEqual(errors,[]);
+  } finally {await b.close();}
 });

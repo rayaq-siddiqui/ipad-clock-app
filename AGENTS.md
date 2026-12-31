@@ -17,8 +17,8 @@ requested behavior, proposed defaults, implemented behavior, and verified result
 
 The owner wants it insanely simple: a digital or analog clock over photos picked from the
 iPad that change slowly, light enough to stay up all the time. Settings hold only those
-choices. The owner asked for one fixed behavior: black background from 9 PM to 7 AM, and
-shuffled photos every 10 minutes during the day. Do not add options, schedules, or modes without being asked.
+choices. The owner asked for fixed behavior: black background from 9 PM to 7 AM, and by
+day a new background every 10 minutes, shuffled photos taking turns with 100 drawn scenes. Do not add options, schedules, or modes without being asked.
 
 ## Compatibility comes first
 
@@ -45,6 +45,7 @@ public/js/core.js             Pure formatting and image sizing
 public/js/clock.js            Clock rendering and minute-boundary scheduling
 public/js/image.js            Input limits, EXIF normalization, bounded resizing
 public/js/storage.js          Atomic IndexedDB metadata/image transactions and quotas
+public/js/scenes.js           The 100 drawn backgrounds, generated as small SVGs
 public/js/photos.js           Sequential import, selection UI, slideshow, lifecycle
 public/js/app.js              Settings, focus handling, and application lifecycle
 ios/Still/                    The iPad app: Objective-C, iOS 9, no dependencies
