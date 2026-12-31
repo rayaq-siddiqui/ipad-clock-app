@@ -6,7 +6,8 @@ Shared guidance for coding agents working on this family's iPad clock.
 
 A quiet, full-screen clock over a rotating selection of family photos, intended
 to give an unused older iPad mini a useful permanent home. This is a personal
-utility, not a public product. Simple installation and little ongoing maintenance
+utility in a public repository, not a product: keep private details, session links, and family
+photos out of files. Simple installation and little ongoing maintenance
 matter more than adding features.
 
 Read `specs/plan.md` before changing the implementation. It records requirements,
@@ -34,9 +35,8 @@ shuffled photos every 10 minutes during the day. Do not add options, schedules, 
 
 ## Architecture and scope
 
-The owner wants a real iPad app (`ios/`), installed from their Mac. The earlier static
-Home Screen web app (`public/`: HTML, CSS, and ES5 JavaScript, no framework or build step)
-stays live until the app is proven on the iPad. Confirmed scope is digital and analog clocks,
+The app in use is a static Home Screen web app (`public/`: HTML, CSS, and ES5 JavaScript, no
+framework or build step). `ios/` is an unfinished native version, set aside by the owner. Confirmed scope is digital and analog clocks,
 fewer than 100 manually selected photos, and continuous display.
 
 ```text
@@ -53,9 +53,8 @@ ios/generate_project.rb       Recreates Still.xcodeproj when files change
 tests/                       Node logic checks and real Chromium integration tests
 public/offline.appcache      Generated list of files the iPad keeps; `npm run offline`
 tools/offline.py             Rewrites that list; run after any change in public/
-tools/package.py             Static-only ZIP; output is ignored under artifacts/
 tools/screenshots.cjs         Reproducible Chromium renders for README screenshots
-docs/images/                 Committed digital, analog, and settings screenshots
+docs/images/                 Committed screenshots used by README
 specs/plan.md                 Requirements, decisions, progress, verification record
 ```
 
@@ -106,7 +105,7 @@ energy measurement. Record commands, results, and pending device checks in
 
 The owner explicitly requires visual rendering for completion and screenshots in
 the README. After a visual change, run `npm run screenshots`, inspect the resulting
-digital, analog, and settings images, fix clipping/readability issues, and commit
+images, fix clipping/readability issues, and commit
 updated images with the change. Also check portrait behavior through browser
 tests. Screenshots use a fixed demonstration time and no family photos; label them
 as browser renders, never as actual iPad captures.

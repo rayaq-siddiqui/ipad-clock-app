@@ -1,58 +1,35 @@
-# Still — a clock for home
+# Still
 
-A quiet digital/analog clock with a slideshow of selected family photos. Built
-for an original Wi-Fi iPad mini (A1432), provisionally targeting Safari on iOS
-9.3.5. The app is implemented and tested in Chromium; the owner's installed iOS
-version and actual-device compatibility still need verification.
+A quiet clock for an old iPad. It fills the screen with the time, digital or analog, over
+your own photos.
 
-![Digital clock rendered at the iPad's 1024 by 768 resolution](docs/images/digital.png)
+![Digital clock over a landscape](docs/images/digital.png)
 
-| Analog clock | Settings |
-| --- | --- |
-| ![Analog clock](docs/images/analog.png) | ![Settings](docs/images/settings.png) |
+| Analog | Night | Settings |
+| --- | --- | --- |
+| ![Analog clock](docs/images/analog.png) | ![Black background at night](docs/images/night.png) | ![Settings](docs/images/settings.png) |
 
-These are actual Chromium renders of the app, using a fixed demonstration time
-and the default background before selecting photos. They are not iPad hardware
-screenshots. Regenerate with `npm run screenshots` and inspect all three views
-after visual changes.
+- **Photos** change every 10 minutes in random order. Each shows once before any repeats.
+- **From 9 PM to 7 AM** the background is black, with no photos.
+- **Everything stays on the iPad.** There are no accounts, uploads, ads, or tracking, and it
+  is designed to keep working without Wi-Fi.
+- **It is small:** plain HTML, CSS, and JavaScript, under 50 KB, with nothing else to download.
 
-## Install the iPad app from a Mac
+It was made for one family's original iPad mini (A1432, iOS 9.3.5) and is deliberately
+simple: there are no other settings.
 
-`ios/` holds Still as a real iPad app: the same clock, with no website, no server, and no
-App Store. It keeps the screen on by itself and stores the chosen photos inside the app.
-**It has not been built or tried on an iPad yet.** The web version below stays available.
+<details>
+<summary>More pictures: upright, and before adding photos</summary>
 
-You need the iPad, its cable, a Mac that can run **Xcode 13**, and an Apple ID. Newer
-versions of Xcode cannot build for iOS 9. Xcode 13.4.1 needs at least macOS 12 and may not
-open on much newer versions; check yours in Apple menu → About This Mac.
+<img src="docs/images/portrait.png" alt="Digital clock on an upright iPad" width="384">
+<img src="docs/images/no-photos.png" alt="Sunrise background before any photos are added" width="512">
 
-1. Download **Xcode 13.4.1** from https://developer.apple.com/download/all/ and open it once.
-2. Get the project. On GitHub, choose the `claude/confident-allen-udrdom` branch, then
-   **Code → Download ZIP**, or run:
+</details>
 
-   ```sh
-   git clone -b claude/confident-allen-udrdom https://github.com/rayaq-siddiqui/ipad-clock-app.git
-   ```
+The pictures are Chromium renders at the iPad's resolution, with a fixed time and a drawn
+landscape. They are not photos of an iPad.
 
-   Open `ios/Still.xcodeproj` in that Xcode.
-3. In **Xcode → Preferences → Accounts**, add your Apple ID.
-4. Click the blue **Still** project, choose the **Still** target → **Signing & Capabilities**,
-   and pick your **Team**. If Xcode says the bundle identifier is taken, change
-   `ca.rayaq.still` to something else.
-5. Connect the iPad, unlock it, and tap **Trust**. Choose it at the top of the Xcode window.
-6. Press **Run** (▶). If the iPad refuses to open Still, go to **Settings → General → Device
-   Management** on the iPad, tap your Apple ID, and tap **Trust**. Run it again.
-7. Unplug the iPad from the Mac and open **Still**. Tap **Settings → Choose photos**, allow
-   access, tick your photos, and tap **Save**.
-
-Keep the iPad on its charger. Auto-Lock can stay as it is: Still holds the screen on while
-it is in front.
-
-**How long it lasts:** with a free Apple ID the app stops opening after 7 days, and with the
-paid Apple Developer Program after up to a year. Connect the iPad and press Run again to
-renew it. Photos and settings stay as long as the app is not deleted first.
-
-## Install the web version on the iPad
+## Install it on the iPad
 
 Still installs from a web page, then is designed to run from the iPad's own copy. There
 is no App Store, computer, or account involved. Allow about ten minutes.
@@ -107,7 +84,7 @@ override manual locking.
 
 | Problem | What to do |
 | --- | --- |
-| The address says "not found" | The page has not been published yet, or was removed. Try again later. |
+| The address says "not found" | The page was removed. [Host your own copy](#host-your-own-copy). |
 | **Not saved on this iPad yet** | Turn Wi-Fi on, close Still, and open it again from its icon. |
 | It does not open without Wi-Fi | Repeat step 2. If it still fails, Still works but needs Wi-Fi when it opens. |
 | A photo is skipped | Use a JPEG or PNG under 16 MB and 16 megapixels. Download iCloud photos in Photos first. |
@@ -152,59 +129,39 @@ This makes the iPad trust that authority for every site, as newer devices alread
 - If storage is blocked, the clock still works. Try normal browsing instead of
   Private Browsing. If an iCloud photo fails, download it in Photos and retry.
 
-## Power and compatibility
+## Power and limits
 
-The clock updates once per minute, with no seconds or sweeping hand. The slideshow
-has one rotation timeout and only a brief optional transition. Clock/slideshow
-timers stop while hidden. An import already in progress may finish its current
-photo; the next photo waits until the app is visible again.
+The clock updates once a minute, with no seconds hand or constant motion, and stops while
+hidden. The lit screen uses far more power than the app does, so lower the brightness; a
+black background alone does not turn the backlight down.
 
-There are no runtime dependencies, fonts to download, accounts, uploads, ads,
-analytics, service workers, or network polling. The always-lit LCD remains the
-largest power cost. A dark overlay improves readability but does not reduce the
-backlight setting. Battery life, temperature, and overnight stability need to be
-measured on the actual iPad; desktop tests cannot establish them.
+The automated tests run in Chromium and check that the code uses only syntax iOS 9
+understands. They cannot check old Safari itself. Offline reopening uses the application
+cache, which current browsers have removed, so Still cannot save itself on a newer iPad.
 
-Old Safari is the intended target, not a verified result yet. ES5 parsing is checked
-automatically, but photo picking, IndexedDB durability, Home Screen mode, VoiceOver,
-the site's certificate, and reopening offline require device checks. Offline reopening
-uses the old application cache, which current browsers have removed, so the tests can
-check its file list and the status messages but not the cache itself.
+## Host your own copy
 
-## Develop and verify
+Upload the contents of `public/` to any HTTPS site. The page's security policy, if it has
+one, must allow `data:` and `blob:` images. Serve `offline.appcache` as `text/cache-manifest`,
+and keep the address the same: the saved app, photos, and settings belong to it.
 
-No build step is needed. Serve only `public/`, never the repository root:
+## Develop
 
-```sh
-python3 -m http.server 3000 --bind 127.0.0.1 --directory public
-```
-
-Open `http://127.0.0.1:3000`. Tests require Node 22 or newer and Chromium:
+There is no build step. You need Node 22 or newer, Python 3, and Chromium:
 
 ```sh
 npm ci
-npx playwright install chromium    # if a usable Chromium is not installed
+npx playwright install chromium    # or set CHROMIUM_PATH to one you have
 npm test
-npm run screenshots               # renders docs/images/ for visual review
-python3 tools/package.py           # creates artifacts/still-web.zip
+npm run serve                      # http://127.0.0.1:3000
 ```
 
-Tests use `/usr/bin/chromium` if present, otherwise Playwright's installed browser.
-Set `CHROMIUM_PATH` to choose another Chromium executable. Development dependencies
-are never shipped to the iPad. Tests generate synthetic photos; no family images
-belong in this repository.
+After changing anything in `public/`, run `npm run offline`, or installed iPads will not
+notice the update; a test fails if you forget. After a visual change, run
+`npm run screenshots` and look at the results in `docs/images/`.
 
-After changing anything in `public/`, run `npm run offline`. It rewrites
-`offline.appcache`, the only file the iPad checks for updates; a test fails if it is stale.
+[`ios/`](ios/README.md) holds an unfinished native app with an earlier design. It has never
+been built or installed; the web app above is the one in use.
 
-To release, copy `public/` over `frontend/family-clock-app/` in `rayaq-website` and push
-its `main`. Keep the address the same: photos and settings belong to it. The page's
-security policy must allow `data:` and `blob:` images, which photo import uses.
-
-The iPad app is Objective-C with no dependencies, which keeps it small. After adding or
-removing a source file, run `ruby ios/generate_project.rb` (needs `gem install xcodeproj`).
-`StillUITests` uses the app end to end in an iPad simulator that has at least three photos;
-it has not been run yet.
-
-- [Implementation plan and verification checklist](specs/plan.md)
-- [Contributor guidance and jj workflow](AGENTS.md)
+Requirements and decisions are in [specs/plan.md](specs/plan.md), and guidance for coding
+agents is in [AGENTS.md](AGENTS.md).

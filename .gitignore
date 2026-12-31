@@ -6,7 +6,6 @@ xcuserdata/
 *.xcuserstate
 node_modules/
 dist/
-artifacts/
 .env
 .env.*
 !.env.example

@@ -1,7 +1,6 @@
 # Family iPad Clock — implementation plan and specification
 
-Status: first implementation complete with offline support; browser checks passing, actual-device
-verification pending. Install address: `https://rayaq.ca/family-clock-app/`.
+Status: complete and published. Browser checks pass; results on the actual iPad are not recorded yet. Install address: `https://rayaq.ca/family-clock-app/`.
 
 ## Purpose
 
@@ -38,21 +37,14 @@ simple installation and little maintenance, not a public App Store product.
 
 ## Device and delivery decision
 
-**Native app (current goal).** Objective-C and UIKit with a 9.0 deployment target, built by
-Xcode 13, the last version that supports iOS 9. React Native was considered at the owner's
-request: versions that support iOS 9 are years out of date and run a JavaScript engine all
-day in 512 MB of memory. TestFlight does not support this iPad. Signing lasts 7 days with a
-free Apple ID and up to a year with a paid one. Still open: the Mac's macOS version, since
-Xcode 13 does not run on every newer one.
+**In use: the web app.** The owner chose it on 2026-12-30 after weighing a native app: it needs
+no Mac, account, or renewal.
 
-**Installing without a developer account (researched, not tried).** Today's tools do not
-reach iOS 9: SideStore is listed as iOS 15+, TrollStore as iOS 14.0 to 17.0. A free Apple ID
-through Sideloadly should work but needs renewing every 7 days. EverPwnage describes itself
-as an untethered jailbreak for iOS 7.0 to 9.3.6 and lists the iPad mini 1; with AppSync
-Unified, an app can be installed without that weekly signing. Jailbreaking is the owner's
-decision and has not been agreed.
- The rest of this section describes the web app.
-
+**Set aside: the native app in `ios/`.** Objective-C with a 9.0 deployment target, to be built by
+Xcode 13, the last version that supports iOS 9. Signing lasts 7 days with a free Apple ID and up
+to a year with a paid one, and TestFlight does not support this iPad. A jailbreak would avoid
+the renewal but was not chosen. React Native versions that support iOS 9 are years out of date
+and heavy for 512 MB of memory.
 
 The owner confirmed model **A1432**: the original Wi-Fi iPad mini, supporting up
 to **iOS 9.3.5**, with a 1024 × 768 display. The installed software version is
@@ -98,9 +90,7 @@ JPEG bytes in an ArrayBuffer (iOS 9 cannot store a Blob; check this on the devic
 16 MB and 16 megapixels, rejecting larger dimensions before decode. Imports run
 sequentially. On this old browser, canvas resizing is a brief main-thread operation;
 there is no assumption of OffscreenCanvas or worker-based image decoding. The
-runtime plus icon totals 40,722 bytes uncompressed at this milestone (under the
-100 KiB automated budget). The static ZIP is about 21 KB; tests and documentation
-are excluded.
+runtime plus icon is under 50 KB uncompressed, within the 100 KiB automated budget.
 
 SwiftUI is not suitable for this device. Paid development membership
 also does not make development/ad hoc signing permanent. TestFlight builds expire
@@ -168,7 +158,7 @@ These defaults may be adjusted after the compatibility decision.
 
 Accounts, photo uploads, remote albums, weather, alarms, music, widgets, multiple
 simultaneous time zones, subscriptions, a backend, and public-store distribution.
-Night schedules, 24-hour time, photo framing, intervals, shuffle, and iPhone-specific layouts can follow demonstrated need.
+24-hour time, photo framing, and iPhone-specific layouts can follow demonstrated need.
 
 ## Build plan and progress
 
@@ -191,13 +181,12 @@ Night schedules, 24-hour time, photo framing, intervals, shuffle, and iPhone-spe
 - [x] Reduce settings to clock face and photos; spell out the date, store photos as bytes,
   and remove branding from the screen.
 - [x] Outline installation and troubleshooting in README.
-- [x] Copy the current `public/` to `rayaq-website` (deploy pending).
+- [x] Publish the current `public/` from `rayaq-website`.
 - [ ] Confirm on the iPad: certificate accepted, "Saved on this iPad", reopens in Airplane Mode.
 - [x] Capture and inspect the reproducible README screenshots.
 
 - [x] Write the iPad app, its project, and an end-to-end test.
-- [ ] Build it with Xcode 13 and run the test in a simulator (needs the owner's Mac).
-- [ ] Install it on the iPad and check photos, rotation, screen staying on, and relaunch.
+- Building and installing the iPad app is set aside; see the delivery decision.
 
 ## Acceptance checks
 
@@ -223,20 +212,19 @@ Night schedules, 24-hour time, photo framing, intervals, shuffle, and iPhone-spe
 
 ## Verification record
 
-2026-12-30: all seven iPad app sources compile for armv7 / iOS 9.0 with clang 18 on Linux
-against the iOS 9.3 SDK, with no warnings from the app's own code. The app has not been
-linked, packaged, installed, or run, and the end-to-end test has not been compiled. GitHub does not run jobs for this private repository at present: it reports a
-failed payment or spending limit. The results below are for the web app.
+2026-12-31, web app: 22 automated tests pass in Node and Chromium. They cover image resizing
+and storage, shuffling, the 10-minute interval, night hours, persistence, removal, failed
+imports, unavailable storage, DST, pause/resume, both orientations, and keyboard focus. All
+shipped JavaScript parses as ES5. The six README pictures were rendered and inspected.
+Chromium has no application cache, so tests cover the manifest's file list and the status
+messages only. Results on the owner's iPad, including Auto-Lock, Home Screen storage,
+reopening offline, and energy use, have not been recorded.
 
-Twenty-two automated tests pass in Node and Chromium after the 2026-12-30 redesign.
-The redesign has not been tried on an iPad. Browser tests cover actual
-image resizing and storage, rotation without network requests, persistence,
-removal, failed imports, unavailable storage, DST, pause/resume, both iPad
-orientations, and keyboard focus. The hidden-page check advances a simulated
-clock two hours; this is not a two-hour physical-device test or an energy measure.
-All shipped JavaScript parses as ES5. Digital, analog, and settings screenshots
-were visually reviewed at 1024 × 768 and committed under `docs/images/`, linked
-from README. `npm run screenshots` reproduces all three views. The public-only
-ZIP passed an archive integrity check. Chromium has no application cache, so tests
-cover the manifest's file list and the status messages only. Actual iOS 9 compatibility, Auto-Lock,
-Home Screen storage, and energy measurements remain unverified.
+2026-12-30, native app: all seven sources compile for armv7 / iOS 9.0 with clang 18 against
+the iOS 9.3 SDK. It has not been linked, packaged, installed, or run.
+
+## Upkeep
+
+None is expected. The app has no runtime dependencies and the iPad will get no more updates.
+A scheduled check every three months looks after this repository and the published copy, and
+turns itself off after three checks in a row find nothing to change.
