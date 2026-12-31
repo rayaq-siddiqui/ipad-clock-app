@@ -40,6 +40,10 @@ simple installation and little maintenance, not a public App Store product.
     device. Taking turns with photos one for one is our choice, so a few photos are not lost
     among 100 scenes.
 
+14. Live weather for Cambridge, Ontario in the bottom right corner, Celsius with an icon, opening
+    a page with today and the week (owner, 2026-12-31). Implemented; the forecast comes from the
+    owner's website every 15 minutes while the clock is on screen. Not yet seen on the iPad.
+
 ## Device and delivery decision
 
 **In use: the web app.** The owner chose it on 2026-12-30 after weighing a native app: it needs
@@ -85,7 +89,7 @@ Use local JavaScript Date methods; no remote time API, bundled time-zone databas
 or Intl dependency is needed.
 
 Use static HTML, CSS, and ES5 JavaScript, without a framework, build step, external
-fonts, analytics, or routine network requests. Safari's file input opens the
+fonts, or analytics. Its only network request is the weather. Safari's file input opens the
 system photo picker. The app can store resized copies of selected pictures, but
 cannot observe a Photos album or automatically import new photos.
 
@@ -161,7 +165,7 @@ These defaults may be adjusted after the compatibility decision.
 
 ## Out of scope
 
-Accounts, photo uploads, remote albums, weather, alarms, music, widgets, multiple
+Accounts, photo uploads, remote albums, alarms, music, widgets, multiple
 simultaneous time zones, subscriptions, a backend, and public-store distribution.
 24-hour time, photo framing, and iPhone-specific layouts can follow demonstrated need.
 
@@ -217,7 +221,7 @@ simultaneous time zones, subscriptions, a backend, and public-store distribution
 
 ## Verification record
 
-2026-12-31, web app: 26 automated tests pass in Node and Chromium. They cover image resizing
+2026-12-31, web app: 28 automated tests pass in Node and Chromium. They cover image resizing
 and storage, shuffling, the 10-minute interval, night hours, persistence, removal, failed
 imports, unavailable storage, DST, pause/resume, both orientations, and keyboard focus. All
 shipped JavaScript parses as ES5. The README pictures were rendered and inspected.

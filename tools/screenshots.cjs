@@ -4,11 +4,13 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {browser} = require('../tests/helpers.cjs');
 const root = path.resolve(__dirname,'../public');
+const forecast = require('../tests/forecast.cjs');
 const scenes = require('../public/js/scenes.js');
 const output = path.resolve(__dirname,'../docs/images');
 const types = {'.html':'text/html','.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml','.png':'image/png'};
 const server = http.createServer((req,res) => {
   const pathname = new URL(req.url,'http://localhost').pathname;
+  if(pathname === '/weather.json') { res.setHeader('Content-Type','application/json'); res.end(JSON.stringify(forecast())); return; }
   const file = path.resolve(root,'.'+(pathname === '/' ? '/index.html' : pathname));
   if(!file.startsWith(root+path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
     res.writeHead(404); res.end(); return;
@@ -44,6 +46,7 @@ const scene = `<body style="margin:0"><svg xmlns="http://www.w3.org/2000/svg" wi
       await page.clock.install({time:new Date(time)});
       await page.goto('http://127.0.0.1:'+server.address().port);
       await page.waitForFunction(()=>document.getElementById('photo-count').textContent==='0 of 99 photos');
+      await page.locator('#open-weather').waitFor();
       return page;
     };
     const save = (page,name) => page.screenshot({path:path.join(output,name+'.png')});
@@ -62,6 +65,9 @@ const scene = `<body style="margin:0"><svg xmlns="http://www.w3.org/2000/svg" wi
     await save(page,'settings');
     await page.locator('#close-settings').click();
     await save(page,'digital');
+    await page.locator('#open-weather').click();
+    await save(page,'weather');
+    await page.locator('#close-weather').click();
     await page.locator('#open-settings').click();
     await page.getByRole('radio',{name:'Analog'}).check();
     await page.locator('#close-settings').click();
@@ -71,12 +77,14 @@ const scene = `<body style="margin:0"><svg xmlns="http://www.w3.org/2000/svg" wi
     await addPhoto(page);
     await page.locator('#close-settings').click();
     await save(page,'portrait');
+    await page.locator('#open-weather').click();
+    await save(page,'weather-portrait');
     const sheet = await b.newPage({viewport:{width:1200,height:900}});
     await sheet.setContent('<body style="margin:0;font-size:0">'+Array.from({length:scenes.count},(_,n)=>
       '<img width="120" height="90" src="data:image/svg+xml,'+encodeURIComponent(scenes.svg(n)).replace(/'/g,'%27')+'">').join(''));
     await save(sheet,'scenes');
     if(errors.length) throw Error(errors.join('\n'));
-    console.log('Rendered seven views in docs/images/.');
+    console.log('Rendered nine views in docs/images/.');
   } finally {
     if(b) await b.close();
     await new Promise(resolve=>server.close(resolve));

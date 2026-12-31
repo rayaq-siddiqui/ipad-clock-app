@@ -13,12 +13,16 @@ your own photos and 100 drawn landscapes.
   landscapes take turns, and each shows once before any repeats. With no photos added, the
   landscapes show on their own.
 - **From 9 PM to 7 AM** the background is black.
-- **Everything stays on the iPad.** There are no accounts, uploads, ads, or tracking, and it
-  is designed to keep working without Wi-Fi.
-- **It is small:** plain HTML, CSS, and JavaScript, under 50 KB, with nothing else to download.
+- **The weather in Cambridge, Ontario** is in the bottom right corner. Tap it for the next 24
+  hours and the week. It needs Wi-Fi; without it the corner goes empty and the clock carries on.
+- **Your photos stay on the iPad.** There are no accounts, uploads, ads, or tracking, and the
+  clock is designed to keep working without Wi-Fi.
+- **It is small:** plain HTML, CSS, and JavaScript, under 70 KB.
 
 It was made for one family's original iPad mini (A1432, iOS 9.3.5) and is deliberately
 simple: there are no other settings.
+
+![Weather page with the next hours and the week](docs/images/weather.png)
 
 <details>
 <summary>More pictures: upright, a drawn landscape, and all 100 of them</summary>
@@ -30,7 +34,7 @@ simple: there are no other settings.
 </details>
 
 The pictures are Chromium renders at the iPad's resolution, with a fixed time and a made-up
-photo. They are not photos of an iPad.
+photo and forecast. They are not photos of an iPad.
 
 ## Install it on the iPad
 
@@ -57,7 +61,7 @@ is no App Store, computer, or account involved. Allow about ten minutes.
 
 ### 2. Save it on the iPad
 
-1. With Wi-Fi on, tap **Settings** in the bottom corner and look under **Keep it on**.
+1. With Wi-Fi on, tap **Settings** in the bottom left corner and look under **Keep it on**.
 2. Wait for **Saved on this iPad. Still opens without Wi-Fi.**
 3. Test it: turn on **Airplane Mode**, press Home twice, swipe Still away, and open it
    again. If the clock appears, it no longer needs the web page to run.

@@ -46,6 +46,7 @@ public/js/clock.js            Clock rendering and minute-boundary scheduling
 public/js/image.js            Input limits, EXIF normalization, bounded resizing
 public/js/storage.js          IndexedDB photo copies and their list, with quotas
 public/js/scenes.js           The 100 drawn backgrounds, generated as small SVGs
+public/js/weather.js          Cambridge weather: the corner, its page, and when to ask again
 public/js/photos.js           Sequential import, selection UI, slideshow, lifecycle
 public/js/app.js              Settings, focus handling, and application lifecycle
 ios/Still/                    The iPad app: Objective-C, iOS 9, no dependencies
@@ -74,6 +75,15 @@ and display lifecycle separate enough to verify independently. Prefer platform
 facilities and no dependencies unless they solve a demonstrated requirement.
 Do not add accounts, analytics, uploads, a backend, or public distribution without
 a product need. Never commit family photos, signing keys, or credentials.
+
+### Weather
+
+The owner asked for the weather in Cambridge, Ontario only: the temperature and an icon in the
+bottom right corner, and a page with today and the week behind them. It is the app's only network
+request. `rayaq.ca/family-clock-app/weather.json` is served by `backend/family_clock.py` in the
+`rayaq-website` repository from the forecast that site already keeps, so the clock never calls
+Open-Meteo itself. Without an answer the corner stays empty; never show a temperature older than
+two hours there. Keep the Open-Meteo credit on the page: its licence requires it.
 
 ## Correctness and power
 

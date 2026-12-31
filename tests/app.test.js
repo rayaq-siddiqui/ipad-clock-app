@@ -12,7 +12,12 @@ async function fixture(options = {}) {
   const page = await context.newPage(), errors = [], requests = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.route('**/*', route => {
-    const url = new URL(route.request().url()); requests.push(url.href);
+    const url = new URL(route.request().url());
+    if(url.pathname === '/weather.json') {
+      const answer = options.weather ? options.weather() : null;
+      return answer === null ? route.abort() : route.fulfill({contentType:'application/json',body:JSON.stringify(answer)});
+    }
+    requests.push(url.href);
     if(url.hostname !== 'still.test') throw Error('Unexpected network request '+url.href);
     const pathname = url.pathname === '/' ? '/index.html' : url.pathname;
     const mime = pathname.endsWith('.js') ? 'text/javascript' : pathname.endsWith('.css') ? 'text/css' : pathname.endsWith('.svg') ? 'image/svg+xml' : pathname.endsWith('.png') ? 'image/png' : 'text/html';
@@ -333,5 +338,61 @@ test('photos can be added and removed where a transaction cannot span two stores
     await openSettings(page); page.once('dialog',dialog=>dialog.accept());
     await page.getByRole('button',{name:'Remove all photos'}).click(); await imported(page,0);
     assert.equal((await savedImages(page)).length,0); assert.deepEqual(errors,[]);
+  } finally {await b.close();}
+});
+
+const forecast = require('./forecast.cjs');
+test('weather sits in the corner, refreshes, opens the forecast and leaves when it gets old',async()=>{
+  let answer={now:null}, asked=0;
+  const {b,page,errors}=await fixture({weather:()=>{asked++;return answer;}});
+  try {
+    const corner=page.locator('#open-weather');
+    await page.waitForTimeout(200);
+    assert.equal(await corner.isVisible(),false,'nothing in the corner without weather');
+    answer=forecast({temp:-7,icon:'snow'});
+    await page.clock.runFor(31000); await corner.waitFor();
+    assert.equal(await corner.textContent(),'\u22127°'); assert.equal(asked,2);
+    answer=forecast({temp:3,icon:'cloud',sky:'<b>Overcast</b>'});
+    await page.clock.runFor(14*60000); assert.equal(asked,2);
+    await page.clock.runFor(61000); await page.waitForFunction(()=>document.getElementById('open-weather').textContent==='3°');
+    await corner.click();
+    assert.equal(await page.locator('#weather .weather-sky').textContent(),'<b>Overcast</b>');
+    assert.equal(await page.locator('.weather-hour').count(),24); assert.equal(await page.locator('.weather-day').count(),7);
+    assert.match(await page.locator('#weather').textContent(),/Weather data by Open-Meteo\.com/);
+    assert.ok(await page.evaluate(()=>document.querySelector('.weather-now use').getBoundingClientRect().width>50),'icons are drawn');
+    answer=null; // Wi-Fi is gone.
+    await page.clock.runFor(125*60000);
+    assert.equal(await page.locator('.weather-none').isVisible(),true);
+    await page.getByRole('button',{name:'Back to clock'}).click();
+    assert.equal(await corner.isVisible(),false); assert.equal(await page.locator('#digits').isVisible(),true);
+    answer=forecast({temp:4,age:5*3600});
+    await page.clock.runFor(16*60000); await corner.click();
+    assert.match(await page.locator('#weather-updated').textContent(),/^Last updated 5 hours ago/);
+    const count=asked;
+    await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'));});
+    await page.clock.runFor(60*60000); assert.equal(asked,count,'no requests while hidden');
+    assert.deepEqual(errors,[]);
+  } finally {await b.close();}
+});
+
+test('the weather fits beside the clock and its page fits the iPad without scrolling',async()=>{
+  const {b,page}=await fixture({time:'2026-09-30T14:08:00Z',weather:()=>forecast({temp:-30})});
+  try {
+    await page.locator('#open-weather').waitFor();
+    for(const [width,height] of [[1024,768],[768,1024],[375,667]]) for(const face of ['digital','analog']) {
+      await page.setViewportSize({width,height}); await openSettings(page);
+      await page.locator('#clock-'+face).check(); await page.getByRole('button',{name:'Close settings'}).click();
+      const boxes=await page.evaluate(()=>['#open-weather','#open-settings','#date','#'+(document.getElementById('digital').className?'analog':'digits')].map(s=>{const r=document.querySelector(s).getBoundingClientRect();return [r.left,r.top,r.right,r.bottom];}));
+      for(let i=0;i<2;i++) for(let j=i+1;j<4;j++) {
+        const [a,c]=[boxes[i],boxes[j]];
+        // The round face leaves its box's corners empty.
+        if(j===3&&face==='analog') continue;
+        assert.ok(a[2]<=c[0]||c[2]<=a[0]||a[3]<=c[1]||c[3]<=a[1],[width,height,face,i,j].join());
+      }
+      await page.locator('#open-weather').click();
+      const scroll=await page.evaluate(()=>{const n=document.getElementById('weather');return [n.scrollWidth-n.clientWidth,n.scrollHeight-n.clientHeight];});
+      assert.equal(scroll[0],0); if(width>=768) assert.equal(scroll[1],0,width+'x'+height);
+      await page.keyboard.press('Escape');
+    }
   } finally {await b.close();}
 });
