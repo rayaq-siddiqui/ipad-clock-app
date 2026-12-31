@@ -353,7 +353,7 @@ test('weather sits in the corner, refreshes, opens the forecast and leaves when 
     await page.clock.runFor(31000); await corner.waitFor();
     assert.equal(await corner.textContent(),'\u22127°'); assert.equal(asked,2);
     answer=forecast({temp:3,icon:'cloud',sky:'<b>Overcast</b>'});
-    await page.clock.runFor(14*60000); assert.equal(asked,2);
+    await page.clock.runFor(29*60000); assert.equal(asked,2);
     await page.clock.runFor(61000); await page.waitForFunction(()=>document.getElementById('open-weather').textContent==='3°');
     await corner.click();
     assert.equal(await page.locator('#weather .weather-sky').textContent(),'<b>Overcast</b>');
@@ -366,7 +366,7 @@ test('weather sits in the corner, refreshes, opens the forecast and leaves when 
     await page.getByRole('button',{name:'Back to clock'}).click();
     assert.equal(await corner.isVisible(),false); assert.equal(await page.locator('#digits').isVisible(),true);
     answer=forecast({temp:4,age:5*3600});
-    await page.clock.runFor(16*60000); await corner.click();
+    await page.clock.runFor(31*60000); await corner.click();
     assert.match(await page.locator('#weather-updated').textContent(),/^Last updated 5 hours ago/);
     const count=asked;
     await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:true});document.dispatchEvent(new Event('visibilitychange'));});

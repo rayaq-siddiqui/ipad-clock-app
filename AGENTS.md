@@ -83,7 +83,8 @@ bottom right corner, and a page with today and the week behind them. It is the a
 request. `rayaq.ca/family-clock-app/weather.json` is served by `backend/family_clock.py` in the
 `rayaq-website` repository from the forecast that site already keeps, so the clock never calls
 Open-Meteo itself. Without an answer the corner stays empty; never show a temperature older than
-two hours there. Keep the Open-Meteo credit on the page: its licence requires it.
+two hours there. It asks every 30 minutes; the owner wants costs low and accepts data up to an hour old.
+Keep the Open-Meteo credit on the page: its licence requires it.
 
 ## Correctness and power
 

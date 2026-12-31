@@ -42,7 +42,7 @@ simple installation and little maintenance, not a public App Store product.
 
 14. Live weather for Cambridge, Ontario in the bottom right corner, Celsius with an icon, opening
     a page with today and the week (owner, 2026-12-31). Implemented; the forecast comes from the
-    owner's website every 15 minutes while the clock is on screen. Not yet seen on the iPad.
+    owner's website every 30 minutes while the clock is on screen. Not yet seen on the iPad.
 
 ## Device and delivery decision
 
