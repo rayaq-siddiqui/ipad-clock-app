@@ -221,7 +221,7 @@ simultaneous time zones, subscriptions, a backend, and public-store distribution
 
 ## Verification record
 
-2026-12-31, web app: 28 automated tests pass in Node and Chromium. They cover image resizing
+2026-12-31, web app: 30 automated tests pass in Node and Chromium. They cover image resizing
 and storage, shuffling, the 10-minute interval, night hours, persistence, removal, failed
 imports, unavailable storage, DST, pause/resume, both orientations, and keyboard focus. All
 shipped JavaScript parses as ES5. The README pictures were rendered and inspected.

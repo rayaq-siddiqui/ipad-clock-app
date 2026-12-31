@@ -396,3 +396,30 @@ test('the weather fits beside the clock and its page fits the iPad without scrol
     }
   } finally {await b.close();}
 });
+
+test('a reading leaves the corner two hours after it was measured, not after it arrived',async()=>{
+  let answer=forecast({temp:3,age:50*60});
+  const {b,page}=await fixture({weather:()=>answer});
+  try {
+    const corner=page.locator('#open-weather'); await corner.waitFor(); answer=null;
+    await page.clock.runFor(68*60000); assert.equal(await corner.isVisible(),true);
+    await page.clock.runFor(3*60000); assert.equal(await corner.isVisible(),false);
+  } finally {await b.close();}
+});
+
+test('the forecast credit is a link the keyboard reaches and a double tap on the corner misses',async()=>{
+  const {b,page}=await fixture({weather:()=>forecast()});
+  try {
+    for(const [width,height] of [[1024,768],[768,1024],[375,667]]) {
+      await page.setViewportSize({width,height});
+      const corner=page.locator('#open-weather'), credit=page.locator('#weather-credit');
+      await corner.waitFor(); const c=await corner.boundingBox(); await corner.click();
+      assert.equal(await credit.getAttribute('href'),'https://open-meteo.com/');
+      const r=await credit.boundingBox();
+      assert.ok(r.x+r.width<=c.x||r.y>=c.y+c.height||r.y+r.height<=c.y,width+'x'+height);
+      await page.keyboard.press('Tab'); assert.equal(await page.evaluate(()=>document.activeElement.id),'weather-credit');
+      await page.keyboard.press('Tab'); assert.equal(await page.evaluate(()=>document.activeElement.id),'close-weather');
+      await page.keyboard.press('Escape');
+    }
+  } finally {await b.close();}
+});

@@ -84,7 +84,7 @@ request. `rayaq.ca/family-clock-app/weather.json` is served by `backend/family_c
 `rayaq-website` repository from the forecast that site already keeps, so the clock never calls
 Open-Meteo itself. Without an answer the corner stays empty; never show a temperature older than
 two hours there. It asks every 30 minutes; the owner wants costs low and accepts data up to an hour old.
-Keep the Open-Meteo credit on the page: its licence requires it.
+Keep the Open-Meteo credit and its link on the page: the licence requires both.
 
 ## Correctness and power
 
